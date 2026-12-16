@@ -1,0 +1,129 @@
+import { Suspense, lazy } from 'react';
+import { Route, Routes } from 'react-router';
+import { AppShell } from './layouts/AppShell.jsx';
+
+const ShellPreviewPage = lazy(() =>
+  import('./pages/ShellPreviewPage.jsx').then((mod) => ({ default: mod.ShellPreviewPage })),
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage.jsx').then((mod) => ({ default: mod.NotFoundPage })),
+);
+
+function RouteFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="space-y-4 rounded-3xl border border-border-subtle bg-surface p-6"
+    >
+      <div className="h-5 w-40 animate-pulse rounded-full bg-surface-elevated" />
+      <div className="h-8 w-64 animate-pulse rounded-xl bg-surface-elevated" />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="h-20 animate-pulse rounded-2xl bg-surface-elevated" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LazyRoute({ children }) {
+  return <Suspense fallback={<RouteFallback />}>{children}</Suspense>;
+}
+
+export function AppRouter() {
+  return (
+    <Routes>
+      <Route element={<AppShell />}>
+        <Route
+          index
+          element={
+            <LazyRoute>
+              <ShellPreviewPage titleKey="nav.prayerTimes" />
+            </LazyRoute>
+          }
+        />
+        <Route
+          path="calendar"
+          element={
+            <LazyRoute>
+              <ShellPreviewPage titleKey="nav.islamicCalendar" />
+            </LazyRoute>
+          }
+        />
+        <Route
+          path="quran"
+          element={
+            <LazyRoute>
+              <ShellPreviewPage titleKey="nav.alQuran" />
+            </LazyRoute>
+          }
+        />
+        <Route
+          path="tools/qibla"
+          element={
+            <LazyRoute>
+              <ShellPreviewPage titleKey="nav.tools.qibla" />
+            </LazyRoute>
+          }
+        />
+        <Route
+          path="tools/tasbih"
+          element={
+            <LazyRoute>
+              <ShellPreviewPage titleKey="nav.tools.tasbih" />
+            </LazyRoute>
+          }
+        />
+        <Route
+          path="tools/sunnah"
+          element={
+            <LazyRoute>
+              <ShellPreviewPage titleKey="nav.tools.sunnah" />
+            </LazyRoute>
+          }
+        />
+        <Route
+          path="tools/timetable"
+          element={
+            <LazyRoute>
+              <ShellPreviewPage titleKey="nav.tools.timetable" />
+            </LazyRoute>
+          }
+        />
+        <Route
+          path="contact"
+          element={
+            <LazyRoute>
+              <ShellPreviewPage titleKey="nav.talk.contact" />
+            </LazyRoute>
+          }
+        />
+        <Route
+          path="report-timing"
+          element={
+            <LazyRoute>
+              <ShellPreviewPage titleKey="nav.talk.report" />
+            </LazyRoute>
+          }
+        />
+        <Route
+          path="about"
+          element={
+            <LazyRoute>
+              <ShellPreviewPage titleKey="nav.talk.about" />
+            </LazyRoute>
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <LazyRoute>
+              <NotFoundPage />
+            </LazyRoute>
+          }
+        />
+      </Route>
+    </Routes>
+  );
+}
