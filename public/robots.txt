@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://miqatak.vercel.app/sitemap.xml

@@ -1,0 +1,21 @@
+# Miqatak | ميقاتك
+
+> Bilingual (English LTR / Arabic RTL) Islamic prayer times and devotional tools web application with client-side astronomical precision across worldwide cities and states.
+
+## Core Capabilities
+- Real-time multi-timezone prayer calculations powered by the Adhan astronomical library with high-latitude rule support and automatic regional authority mapping.
+- Worldwide country, state/governorate, and city search via Open-Meteo Geocoding with verified IANA timezones.
+- Configurable calculation methods (Auto by City Authority, Umm Al-Qura, Muslim World League, Egyptian, Dubai, Qatar, Kuwait, Moonsighting Committee, ISNA, Karachi, Singapore, Turkey) and Asr juristic madhabs (Standard / Hanafi).
+- Privacy-first architecture: preferences and pinned cities persist locally in the browser with Zod validation and zero tracking cookies.
+
+## Primary Routes
+- [Prayer Times](https://miqatak.vercel.app/): Live prayer schedule, active location clock, and next-prayer tracking.
+- [Islamic Calendar](https://miqatak.vercel.app/calendar): Hijri and Gregorian date alignment.
+- [Al-Quran](https://miqatak.vercel.app/quran): Quran reading module.
+- [Qibla Compass](https://miqatak.vercel.app/tools/qibla): Exact degree bearing to Makkah.
+- [Digital Tasbih & Adhkar](https://miqatak.vercel.app/tools/tasbih): Daily remembrance counter.
+- [Sunnah & Midnight Times](https://miqatak.vercel.app/tools/sunnah): Middle and last third of the night calculations.
+- [Monthly Timetable](https://miqatak.vercel.app/tools/timetable): Full monthly prayer schedule.
+- [About & Methodology](https://miqatak.vercel.app/about): Astronomical formulas and sources.
+- [Contact & Feedback](https://miqatak.vercel.app/contact): User suggestions and inquiries.
+- [Report Timing Discrepancy](https://miqatak.vercel.app/report-timing): Local calculation discrepancy reporting.
