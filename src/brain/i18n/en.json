@@ -1,0 +1,132 @@
+{
+  "brand": {
+    "name": "Miqatak",
+    "tagline": "Precision Islamic Prayer Times"
+  },
+  "a11y": {
+    "skipToContent": "Skip to main content",
+    "openMenu": "Open navigation drawer",
+    "closeMenu": "Close navigation drawer",
+    "openSettings": "Open prayer calculation settings",
+    "selectLanguage": "Select language",
+    "selectTheme": "Select theme",
+    "previousLocations": "Previous locations page",
+    "nextLocations": "Next locations page",
+    "clearSearch": "Clear search query",
+    "primaryNav": "Primary navigation",
+    "quickLocations": "Pinned prayer locations",
+    "siteFooter": "Site footer"
+  },
+  "search": {
+    "placeholder": "Search any city, state, or country worldwide...",
+    "noResults": "No matching city or state found.",
+    "pinnedBadge": "Pinned",
+    "pinAction": "Pin",
+    "unpinAction": "Unpin",
+    "searching": "Searching worldwide...",
+    "localSection": "Saved & Featured Cities",
+    "globalSection": "Worldwide Countries & States",
+    "offlineFallback": "Worldwide search unavailable — showing saved cities.",
+    "typeMoreHint": "Type at least 2 letters to search cities & states worldwide."
+  },
+
+  "nav": {
+    "prayerTimes": "Prayer Times",
+    "islamicCalendar": "Islamic Calendar",
+    "alQuran": "Al-Quran",
+    "featuresTools": "Features & Tools",
+    "talkToUs": "Talk to us",
+    "tools": {
+      "qibla": "Qibla Compass",
+      "qiblaDesc": "Exact degree bearing & live orientation",
+      "tasbih": "Digital Tasbih & Adhkar",
+      "tasbihDesc": "Daily remembrance & tasbih counter",
+      "sunnah": "Sunnah & Midnight Times",
+      "sunnahDesc": "Middle & last third of the night",
+      "timetable": "Monthly Timetable",
+      "timetableDesc": "Full Hijri & Gregorian schedule"
+    },
+    "talk": {
+      "contact": "Contact & Feedback",
+      "contactDesc": "Share suggestions or feature ideas",
+      "report": "Report Timing Discrepancy",
+      "reportDesc": "Flag local calculation differences",
+      "about": "About & Methodology",
+      "aboutDesc": "Astronomical formulas & sources"
+    }
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "language": {
+    "short": "EN",
+    "english": "English",
+    "arabic": "العربية"
+  },
+  "prayers": {
+    "fajr": "Fajr",
+    "sunrise": "Sunrise",
+    "dhuhr": "Dhuhr",
+    "asr": "Asr",
+    "maghrib": "Maghrib",
+    "isha": "Isha",
+    "next": "Next"
+  },
+  "drawer": {
+    "navigation": "Navigation",
+    "calculationSummary": "Calculation Profile",
+    "pinnedCities": "Pinned Locations",
+    "openFullSettings": "Prayer Settings",
+    "methodLabel": "Method",
+    "madhabLabel": "Asr Madhab"
+  },
+  "settings": {
+    "title": "Prayer Calculation Settings",
+    "subtitle": "All prayer times and location strip cards update immediately.",
+    "method": "Calculation Method",
+    "madhab": "Asr Juristic Method (Madhab)",
+    "timeFormat": "Clock Format",
+    "format12h": "12-Hour (AM/PM)",
+    "format24h": "24-Hour",
+    "done": "Done"
+  },
+  "methods": {
+    "UmmAlQura": "Umm Al-Qura (Makkah)",
+    "MuslimWorldLeague": "Muslim World League",
+    "Egyptian": "Egyptian General Authority",
+    "Dubai": "Dubai / UAE",
+    "Qatar": "Qatar",
+    "Kuwait": "Kuwait",
+    "MoonsightingCommittee": "Moonsighting Committee",
+    "NorthAmerica": "ISNA (North America)",
+    "Karachi": "University of Karachi",
+    "Singapore": "Muir (Singapore)",
+    "Turkey": "Diyanet (Turkey)"
+  },
+  "madhabs": {
+    "shafi": "Standard (Shafi, Maliki, Hanbali)",
+    "hanafi": "Hanafi"
+  },
+  "pages": {
+    "shellReady": "Shared Miqatak Shell Active — Slice 1",
+    "nextSliceNote": "This route is mounted inside the persistent 3-tier AppShell. Page modules build next.",
+    "notFoundTitle": "Page Not Found",
+    "backHome": "Return to Prayer Times"
+  },
+    "footer": {
+    "description": "Astronomically calculated prayer times, Hijri dates, and daily devotional tools across cities and states worldwide.",
+    "activeProfile": "Active Calculation Profile",
+    "activeCity": "Active City",
+    "configureSettings": "Customize Calculation",
+    "coreHeading": "Core Sections",
+    "toolsHeading": "Features & Tools",
+    "supportHeading": "Support & Methodology",
+    "engineCredits": "Astronomical engine: Adhan · Global geocoding: Open-Meteo",
+    "privacyNote": "Preferences stay in your browser — zero tracking cookies.",
+    "rights": "All rights reserved."
+  }
+
+}

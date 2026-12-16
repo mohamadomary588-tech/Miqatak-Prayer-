@@ -4,11 +4,16 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host",
     "build": "vite build",
+    "preview": "vite preview",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "test": "vitest run",
+    "verify:i18n": "node scripts/verify-i18n.mjs",
+    "verify:domain": "node scripts/verify-domain.mjs",
+    "check": "npm run verify:domain && npm run verify:i18n && npm run test && npm run lint && npm run build"
   },
+
   "dependencies": {
     "@reduxjs/toolkit": "^2.16.0",
     "adhan": "^4.4.6",
