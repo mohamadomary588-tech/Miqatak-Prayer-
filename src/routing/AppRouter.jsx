@@ -2,6 +2,12 @@ import { Suspense, lazy } from "react";
 import { Route, Routes } from "react-router";
 import { AppShell } from "./layouts/AppShell.jsx";
 
+const MonthlyTimetablePage = lazy(() =>
+  import("./pages/MonthlyTimetablePage.jsx").then((mod) => ({
+    default: mod.MonthlyTimetablePage,
+  })),
+);
+
 const IslamicCalendarPage = lazy(() =>
   import("./pages/IslamicCalendarPage.jsx").then((mod) => ({
     default: mod.IslamicCalendarPage,
@@ -106,10 +112,11 @@ export function AppRouter() {
           path="tools/timetable"
           element={
             <LazyRoute>
-              <ShellPreviewPage titleKey="nav.tools.timetable" />
+              <MonthlyTimetablePage />
             </LazyRoute>
           }
         />
+
         <Route
           path="contact"
           element={
