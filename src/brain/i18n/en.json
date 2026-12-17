@@ -91,7 +91,11 @@
     "timeFormat": "Clock Format",
     "format12h": "12-Hour (AM/PM)",
     "format24h": "24-Hour",
-    "done": "Done"
+    "done": "Done",
+        "hijriOffset": "Hijri Date Adjustment",
+    "hijriOffsetHint": "Fine-tune the Umm Al-Qura calendar by -2 to +2 days for local moon sighting.",
+    "hijriDefault": "0 (Default)"
+
   },
   "methods": {
     "UmmAlQura": "Umm Al-Qura (Makkah)",
@@ -127,6 +131,35 @@
     "engineCredits": "Astronomical engine: Adhan · Global geocoding: Open-Meteo",
     "privacyNote": "Preferences stay in your browser — zero tracking cookies.",
     "rights": "All rights reserved."
+  },
+    "prayerPage": {
+    "nextPrayer": "Next Prayer",
+    "tomorrowBadge": "Tomorrow",
+    "localTime": "Local City Time",
+    "timeRemaining": "Time Remaining",
+    "windowProgress": "Current prayer window progress",
+    "elapsedLabel": "Elapsed",
+    "dateStepper": "Change schedule day",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "tomorrow": "Tomorrow",
+    "returnToToday": "Return to Today",
+    "viewingOtherDayTitle": "Schedule Preview",
+    "viewingOtherDayNote": "Live countdown pauses while viewing another date.",
+    "hijriAdjusted": "Hijri adjusted",
+    "adjustSettings": "Adjust settings",
+    "dailySchedule": "Daily Prayer Schedule",
+    "solarBoundary": "Solar boundary",
+    "startsIn": "Starts in",
+    "status": {
+      "passed": "Passed",
+      "current": "Now",
+      "next": "Next",
+      "upcoming": "Upcoming"
+    }
   }
+
 
 }

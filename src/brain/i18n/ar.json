@@ -91,7 +91,11 @@
     "timeFormat": "تنسيق الساعة",
     "format12h": "نظام 12 ساعة (ص/م)",
     "format24h": "نظام 24 ساعة",
-    "done": "تم"
+    "done": "تم",
+        "hijriOffset": "تعديل التاريخ الهجري",
+    "hijriOffsetHint": "ضبط تقويم أم القرى من -2 إلى +2 يوم لمطابقة رؤية الهلال المحلية.",
+    "hijriDefault": "0 (افتراضي)"
+
   },
   "methods": {
     "UmmAlQura": "أم القرى (مكة المكرمة)",
@@ -127,5 +131,34 @@
     "engineCredits": "المحرك الفلكي: Adhan · البحث الجغرافي العالمي: Open-Meteo",
     "privacyNote": "تُحفظ تفضيلاتك في متصفحك فقط — بدون ملفات تتبع.",
     "rights": "جميع الحقوق محفوظة."
+  },
+    "prayerPage": {
+    "nextPrayer": "الصلاة القادمة",
+    "tomorrowBadge": "غدًا",
+    "localTime": "التوقيت المحلي للمدينة",
+    "timeRemaining": "الوقت المتبقي",
+    "windowProgress": "تقدم وقت الصلاة الحالية",
+    "elapsedLabel": "المنقضي",
+    "dateStepper": "تغيير يوم الجدول",
+    "previousDay": "اليوم السابق",
+    "nextDay": "اليوم التالي",
+    "today": "اليوم",
+    "yesterday": "أمس",
+    "tomorrow": "غدًا",
+    "returnToToday": "العودة إلى اليوم",
+    "viewingOtherDayTitle": "معاينة الجدول",
+    "viewingOtherDayNote": "يتوقف العدّ التنازلي المباشر عند معاينة تاريخ آخر.",
+    "hijriAdjusted": "تعديل هجري",
+    "adjustSettings": "تعديل الإعدادات",
+    "dailySchedule": "جدول مواقيت الصلاة اليومي",
+    "solarBoundary": "حدّ الشروق",
+    "startsIn": "بعد",
+    "status": {
+      "passed": "مضت",
+      "current": "الآن",
+      "next": "القادمة",
+      "upcoming": "لاحقًا"
+    }
   }
+
 }
