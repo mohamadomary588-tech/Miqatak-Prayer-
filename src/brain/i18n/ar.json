@@ -264,5 +264,42 @@
       "invalidHijri": "هذا التاريخ الهجري غير موجود في تقويم أم القرى (قد يكون هذا الشهر 29 يومًا أو خارج النطاق 1360–1497 هـ).",
       "rangeHint": "النطاق المدعوم: 1940–2075 م (1360–1497 هـ)."
     }
+  },
+    "timetablePage": {
+    "eyebrow": "جدول مواقيت الصلاة الشهري",
+    "monthNavLabel": "التنقل بين أشهر الجدول",
+    "previousMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "selectMonth": "اختر الشهر",
+    "selectYear": "اختر السنة",
+    "thisMonth": "الشهر الحالي",
+    "jumpToToday": "الانتقال إلى اليوم",
+    "includeSunnah": "أعمدة السُّنة",
+    "printAction": "طباعة / PDF",
+    "exportCsv": "تصدير CSV",
+    "csvExported": "تم تنزيل ملف CSV للجدول الشهري بنجاح.",
+    "csvFailed": "تعذّر تصدير ملف CSV في هذا المتصفح. يمكنك استخدام خيار الطباعة.",
+    "daysCountLabel": "نطاق الجدول",
+    "daysUnit": "يومًا",
+    "earliestFajr": "أبكر وقت للفجر",
+    "latestMaghrib": "آخر وقت للمغرب",
+    "todayBadge": "اليوم",
+    "jumuahBadge": "الجمعة",
+    "tableCaption": "جدول مواقيت الصلاة الشهري للمدينة النشطة",
+    "printMetaLabel": "صادر عن ميقاتك — مواقيت الصلاة الفلكية",
+    "columns": {
+      "date": "التاريخ",
+      "day": "اليوم",
+      "hijri": "الهجري",
+      "fajr": "الفجر",
+      "sunrise": "الشروق",
+      "dhuhr": "الظهر",
+      "asr": "العصر",
+      "maghrib": "المغرب",
+      "isha": "العشاء",
+      "middleOfNight": "منتصف الليل",
+      "lastThird": "الثلث الأخير"
+    }
   }
+
 }

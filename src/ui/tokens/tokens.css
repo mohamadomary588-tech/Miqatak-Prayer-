@@ -30,14 +30,14 @@
   --mq-accent-emerald: #0f766e;
   --mq-accent-gold: #b47b21;
 
-  --mq-nav-top-bg: linear-gradient(90deg, #092e2c 0%, #0d4440 50%, #093532 100%);
-  --mq-nav-sub-bg: #072624;
-  --mq-strip-bg: linear-gradient(
-    180deg,
-    #dce9e5 0%,
-    #e7f0ed 52%,
-    #f1f6f4 100%
+  --mq-nav-top-bg: linear-gradient(
+    90deg,
+    #092e2c 0%,
+    #0d4440 50%,
+    #093532 100%
   );
+  --mq-nav-sub-bg: #072624;
+  --mq-strip-bg: linear-gradient(180deg, #dce9e5 0%, #e7f0ed 52%, #f1f6f4 100%);
   --mq-glass-bg: rgba(255, 255, 255, 0.72);
   --mq-glass-bg-hover: rgba(255, 255, 255, 0.88);
   --mq-glass-bg-active: rgba(255, 255, 255, 0.94);
@@ -60,14 +60,14 @@
   --mq-accent-emerald: #2dd4bf;
   --mq-accent-gold: #e5b869;
 
-  --mq-nav-top-bg: linear-gradient(90deg, #050a10 0%, #09131e 50%, #060c14 100%);
-  --mq-nav-sub-bg: #08101a;
-  --mq-strip-bg: linear-gradient(
-    180deg,
-    #0b1523 0%,
-    #09111d 60%,
-    #060b11 100%
+  --mq-nav-top-bg: linear-gradient(
+    90deg,
+    #050a10 0%,
+    #09131e 50%,
+    #060c14 100%
   );
+  --mq-nav-sub-bg: #08101a;
+  --mq-strip-bg: linear-gradient(180deg, #0b1523 0%, #09111d 60%, #060b11 100%);
   --mq-glass-bg: rgba(16, 28, 44, 0.58);
   --mq-glass-bg-hover: rgba(22, 38, 58, 0.74);
   --mq-glass-bg-active: rgba(18, 36, 52, 0.86);
@@ -113,7 +113,9 @@
 .mq-glass-card {
   background: var(--mq-glass-bg);
   border: 1px solid var(--mq-glass-border);
-  box-shadow: 0 0 0 1px var(--mq-glass-ring-outer), var(--mq-glass-shadow);
+  box-shadow:
+    0 0 0 1px var(--mq-glass-ring-outer),
+    var(--mq-glass-shadow);
   backdrop-filter: blur(14px) saturate(140%);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   transition:
@@ -228,5 +230,96 @@
   .mq-modal-panel {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
+  }
+}
+/* ============================================================================
+   Print / Save PDF Stylesheet (Monthly Timetable)
+   ============================================================================ */
+
+.mq-print-only {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+
+  header,
+  footer,
+  .mq-no-print,
+  .mq-overlay-root {
+    display: none !important;
+  }
+
+  main {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .mq-print-only {
+    display: block !important;
+  }
+
+  .mq-print-table-shell {
+    display: block !important;
+    border: none !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .mq-print-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 10.5px !important;
+    color: #0f172a !important;
+  }
+
+  .mq-print-table thead {
+    display: table-header-group !important;
+  }
+
+  .mq-print-table th,
+  .mq-print-table td {
+    border: 1px solid #cbd5e1 !important;
+    padding: 4px 6px !important;
+    background: transparent !important;
+    color: #0f172a !important;
+  }
+
+  .mq-print-table th {
+    background: #f1f5f9 !important;
+    font-weight: 700 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .mq-print-table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .mq-print-row-friday td {
+    background: #f0fdfa !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .mq-print-row-today td {
+    background: #fef9c3 !important;
+    font-weight: 700 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }
