@@ -208,8 +208,65 @@
         "NW": "Northwest"
       }
     }
-
+  },
+    "calendarPage": {
+    "eyebrow": "Dual Hijri & Gregorian Calendar",
+    "todayButton": "Today",
+    "monthNavLabel": "Calendar month navigation",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "selectMonth": "Select month",
+    "selectYear": "Select year",
+    "weekStartLabel": "Week starts",
+    "weekStarts": {
+      "sat": "Sat",
+      "sun": "Sun",
+      "mon": "Mon"
+    },
+    "gridLabel": "Monthly Hijri and Gregorian calendar",
+    "hijriNewMonthTag": "New Hijri month",
+    "jumuahTag": "Jumu'ah",
+    "todayTag": "Today",
+    "inspector": {
+      "title": "Selected Day Schedule",
+      "prayerTimesHeading": "Daily Prayers",
+      "sunnahHeading": "Night & Sunnah",
+      "openTimetable": "Open Monthly Timetable"
+    },
+    "observances": {
+      "title": "Upcoming Islamic Key Dates",
+      "subtitle": "Click any milestone to jump directly to its day.",
+      "disclaimer": "Astronomical Umm Al-Qura estimate — actual dates are subject to local moon sighting.",
+      "todayBadge": "Today",
+      "daysLeft": "days left",
+      "dayLeft": "day left",
+      "jumpToDate": "Jump to",
+      "items": {
+        "islamicNewYear": "Islamic New Year (1 Muharram)",
+        "ashura": "Day of Ashura (10 Muharram)",
+        "ramadanStart": "Start of Ramadan (1 Ramadan)",
+        "laylatAlQadr": "27th Night of Ramadan",
+        "eidAlFitr": "Eid al-Fitr (1 Shawwal)",
+        "dayOfArafah": "Day of Arafah (9 Dhul Hijjah)",
+        "eidAlAdha": "Eid al-Adha (10 Dhul Hijjah)"
+      }
+    },
+    "converter": {
+      "title": "Hijri ↔ Gregorian Converter",
+      "gToH": "Gregorian → Hijri",
+      "hToG": "Hijri → Gregorian",
+      "gregorianDate": "Gregorian Date",
+      "hijriYear": "Hijri Year",
+      "hijriMonth": "Hijri Month",
+      "hijriDay": "Day",
+      "resultLabel": "Converted Date",
+      "viewOnCalendar": "View on Calendar",
+      "invalidGregorian": "Enter a valid Gregorian date between 1940 and 2075.",
+      "invalidHijri": "This Hijri date does not exist in the Umm Al-Qura calendar (this month may have 29 days or lie outside 1360–1497 AH).",
+      "rangeHint": "Supported range: 1940–2075 CE (1360–1497 AH)."
+    }
   }
+
 
 
 }

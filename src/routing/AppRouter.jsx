@@ -1,15 +1,27 @@
-import { Suspense, lazy } from 'react';
-import { Route, Routes } from 'react-router';
-import { AppShell } from './layouts/AppShell.jsx';
+import { Suspense, lazy } from "react";
+import { Route, Routes } from "react-router";
+import { AppShell } from "./layouts/AppShell.jsx";
+
+const IslamicCalendarPage = lazy(() =>
+  import("./pages/IslamicCalendarPage.jsx").then((mod) => ({
+    default: mod.IslamicCalendarPage,
+  })),
+);
 
 const PrayerTimesPage = lazy(() =>
-  import('./pages/PrayerTimesPage.jsx').then((mod) => ({ default: mod.PrayerTimesPage })),
+  import("./pages/PrayerTimesPage.jsx").then((mod) => ({
+    default: mod.PrayerTimesPage,
+  })),
 );
 const ShellPreviewPage = lazy(() =>
-  import('./pages/ShellPreviewPage.jsx').then((mod) => ({ default: mod.ShellPreviewPage })),
+  import("./pages/ShellPreviewPage.jsx").then((mod) => ({
+    default: mod.ShellPreviewPage,
+  })),
 );
 const NotFoundPage = lazy(() =>
-  import('./pages/NotFoundPage.jsx').then((mod) => ({ default: mod.NotFoundPage })),
+  import("./pages/NotFoundPage.jsx").then((mod) => ({
+    default: mod.NotFoundPage,
+  })),
 );
 
 function RouteFallback() {
@@ -23,7 +35,10 @@ function RouteFallback() {
       <div className="h-8 w-64 animate-pulse rounded-xl bg-surface-elevated" />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-24 animate-pulse rounded-2xl bg-surface-elevated" />
+          <div
+            key={i}
+            className="h-24 animate-pulse rounded-2xl bg-surface-elevated"
+          />
         ))}
       </div>
     </div>
@@ -50,10 +65,11 @@ export function AppRouter() {
           path="calendar"
           element={
             <LazyRoute>
-              <ShellPreviewPage titleKey="nav.islamicCalendar" />
+              <IslamicCalendarPage />
             </LazyRoute>
           }
         />
+
         <Route
           path="quran"
           element={
