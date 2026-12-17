@@ -59,3 +59,14 @@ export function formatRelativeRemaining(ms, { locale = 'en' } = {}) {
   if (minutes === 0) return `${hours}h`;
   return `${hours}h ${minutes}m`;
 }
+
+export function formatDurationHM(ms, { locale = 'en' } = {}) {
+  const totalMinutes = Math.max(0, Math.round(ms / 60_000));
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  if (locale === 'ar') {
+    return `${hours} س ${minutes} د`;
+  }
+  return `${hours}h ${minutes}m`;
+}

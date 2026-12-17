@@ -158,7 +158,57 @@
       "current": "Now",
       "next": "Next",
       "upcoming": "Upcoming"
+    },
+        "gps": {
+      "locateMe": "Locate Me",
+      "locating": "Locating...",
+      "located": "Location updated using device GPS.",
+      "locatedOffline": "GPS locked — offline mode used for coordinates & timezone.",
+      "dismissNotice": "Dismiss location notice",
+      "errors": {
+        "unsupported": "Geolocation is not supported in this browser.",
+        "denied": "Location permission was denied. You can search any city above.",
+        "unavailable": "Unable to detect device position right now.",
+        "timeout": "Location request timed out. Please try again.",
+        "unknown": "Could not determine your location. Please try again."
+      }
+    },
+    "sunnah": {
+      "title": "Sunnah & Night Phases",
+      "subtitle": "Calculated from local sunset and Fajr boundaries.",
+      "duhaStart": "Duha Window Begins",
+      "duhaDesc": "15 minutes after local sunrise",
+      "middleOfNight": "Middle of the Night",
+      "middleOfNightDesc": "End of preferred Isha window",
+      "lastThird": "Last Third (Tahajjud)",
+      "lastThirdDesc": "Peak night devotion period",
+      "daylightSpan": "Daylight Duration",
+      "daylightDesc": "Sunrise to Maghrib span",
+      "openSunnahTool": "Full Sunnah Details"
+    },
+    "qiblaCard": {
+      "title": "Qibla & Authority",
+      "bearingLabel": "Qibla Bearing",
+      "distanceLabel": "Distance to Makkah",
+      "kmUnit": "km",
+      "authorityLabel": "Active Authority",
+      "madhabLabel": "Asr Madhab",
+      "autoModeTag": "Auto",
+      "openCompass": "Open Qibla Compass",
+      "adjustCalculation": "Adjust Settings",
+      "dialAriaLabel": "Qibla compass dial pointing to Makkah",
+      "cardinals": {
+        "N": "North",
+        "NE": "Northeast",
+        "E": "East",
+        "SE": "Southeast",
+        "S": "South",
+        "SW": "Southwest",
+        "W": "West",
+        "NW": "Northwest"
+      }
     }
+
   }
 
 
