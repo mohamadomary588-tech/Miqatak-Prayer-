@@ -302,6 +302,57 @@
       "middleOfNight": "Midnight",
       "lastThird": "Last Third"
     }
+  },
+    "qiblaPage": {
+    "eyebrow": "Precision Qibla Finder",
+    "title": "Qibla Compass",
+    "subtitle": "Astronomical great-circle bearing to Al-Masjid al-Haram in Makkah.",
+    "enableLiveCompass": "Enable Live Compass",
+    "enablingCompass": "Connecting Sensor...",
+    "useManualMode": "Switch to Manual Dial",
+    "modeBadges": {
+      "static": "Manual & North-Up Mode",
+      "liveAbsolute": "Live Magnetic Sensor",
+      "liveRelative": "Relative Sensor (Unaligned)",
+      "denied": "Sensor Permission Denied",
+      "unsupported": "Desktop / Manual Dial Mode"
+    },
+    "notices": {
+      "relativeSensor": "Your browser provided relative orientation rather than true magnetic North. Align N with physical North or switch to Manual Dial.",
+      "denied": "Motion sensor access was denied. You can still use the North-Up dial and manual alignment slider below.",
+      "unsupported": "No live compass hardware was detected on this device. Use the North-Up dial or rotate the manual alignment slider to match your room.",
+      "atKaaba": "Your selected coordinates are right at Al-Masjid al-Haram in Makkah."
+    },
+    "dial": {
+      "ariaLabel": "Interactive Qibla compass dial showing direction to Makkah",
+      "headingLabel": "Device Heading",
+      "qiblaLabel": "Qibla Bearing",
+      "aligned": "Facing Qibla",
+      "turnRight": "Turn right",
+      "turnLeft": "Turn left",
+      "northUpNote": "Dial locked North-Up (0°). Use the slider to rotate toward your room orientation.",
+      "manualSliderLabel": "Manual North Alignment",
+      "resetNorth": "Reset North-Up"
+    },
+    "telemetry": {
+      "title": "Location & Bearing Telemetry",
+      "bearing": "Qibla Bearing",
+      "distance": "Great-Circle Distance",
+      "coordinates": "Active Coordinates",
+      "kmUnit": "km",
+      "miUnit": "mi",
+      "viewPrayers": "Prayer Times",
+      "viewTimetable": "Monthly Timetable"
+    },
+    "calibration": {
+      "title": "Compass Accuracy & Calibration",
+      "subtitle": "Magnetometers are sensitive to nearby electronics and metal.",
+      "stepFlatTitle": "Hold Device Flat",
+      "stepFlatDesc": "Keep your phone parallel to the ground for stable horizontal azimuth readings.",
+      "stepFigure8Title": "Figure-8 Calibration",
+      "stepFigure8Desc": "If the needle drifts, gently wave your phone in a figure-8 motion twice.",
+      "stepMagnetTitle": "Avoid Magnetic Interference",
+      "stepMagnetDesc": "Step away from laptops, speakers, car mounts, and magnetic phone cases."
+    }
   }
-
 }
