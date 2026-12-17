@@ -1,22 +1,24 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 export const CALCULATION_METHOD_IDS = [
-  "UmmAlQura",
-  "MuslimWorldLeague",
-  "Egyptian",
-  "Dubai",
-  "Qatar",
-  "Kuwait",
-  "MoonsightingCommittee",
-  "NorthAmerica",
-  "Karachi",
-  "Singapore",
-  "Turkey",
+  'UmmAlQura',
+  'MuslimWorldLeague',
+  'Egyptian',
+  'Dubai',
+  'Qatar',
+  'Kuwait',
+  'MoonsightingCommittee',
+  'NorthAmerica',
+  'Karachi',
+  'Singapore',
+  'Turkey',
 ];
 
-export const CALCULATION_SETTING_IDS = ["Auto", ...CALCULATION_METHOD_IDS];
+export const CALCULATION_SETTING_IDS = ['Auto', ...CALCULATION_METHOD_IDS];
 
-export const MADHAB_IDS = ["shafi", "hanafi"];
+export const MADHAB_IDS = ['shafi', 'hanafi'];
+
+export const HIJRI_OFFSETS = [-2, -1, 0, 1, 2];
 
 export const MAX_PINNED_CITIES = 16;
 export const MAX_CUSTOM_CITIES = 24;
@@ -36,15 +38,16 @@ export const citySchema = z.object({
   lng: z.number().finite().min(-180).max(180),
   timeZone: z.string().trim().min(1).max(80),
   defaultMethod: z.enum(CALCULATION_METHOD_IDS),
-  source: z.enum(["seed", "global"]).default("global"),
+  source: z.enum(['seed', 'global']).default('global'),
 });
 
 export const preferencesSchema = z.object({
-  locale: z.enum(["en", "ar"]).default("en"),
-  theme: z.enum(["light", "dark", "system"]).default("dark"),
-  calculationMethod: z.enum(CALCULATION_SETTING_IDS).default("Auto"),
-  madhab: z.enum(MADHAB_IDS).default("shafi"),
-  timeFormat: z.enum(["12h", "24h"]).default("12h"),
+  locale: z.enum(['en', 'ar']).default('en'),
+  theme: z.enum(['light', 'dark', 'system']).default('dark'),
+  calculationMethod: z.enum(CALCULATION_SETTING_IDS).default('Auto'),
+  madhab: z.enum(MADHAB_IDS).default('shafi'),
+  timeFormat: z.enum(['12h', '24h']).default('12h'),
+  hijriOffset: z.number().int().min(-2).max(2).default(0),
   adhanAlert: z.boolean().default(false),
 });
 

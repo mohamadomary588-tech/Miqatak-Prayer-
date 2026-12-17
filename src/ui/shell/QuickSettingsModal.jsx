@@ -1,15 +1,17 @@
 import { useCallback, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { Check, Clock, SlidersHorizontal, X } from 'lucide-react';
+import { CalendarDays, Check, Clock, SlidersHorizontal, X } from 'lucide-react';
 import { CALCULATION_METHODS, MADHABS } from '@brain/config/prayerConfig.js';
 import { useTranslation } from '@brain/i18n/useTranslation.js';
 import {
   setCalculationMethod,
+  setHijriOffset,
   setMadhab,
   setTimeFormat,
 } from '@brain/store/slices/preferencesSlice.js';
 import { closeSettingsModal } from '@brain/store/slices/uiSlice.js';
+import { HIJRI_OFFSETS } from '@tools/schemas/stateSchemas.js';
 import { useOverlayBehavior } from '@ui/primitives/useOverlayBehavior.js';
 
 export function QuickSettingsModal() {
@@ -20,6 +22,7 @@ export function QuickSettingsModal() {
   const calculationMethod = useSelector((state) => state.preferences.calculationMethod);
   const madhab = useSelector((state) => state.preferences.madhab);
   const timeFormat = useSelector((state) => state.preferences.timeFormat);
+  const hijriOffset = useSelector((state) => state.preferences.hijriOffset);
 
   const titleId = useId();
   const descId = useId();
@@ -59,7 +62,7 @@ export function QuickSettingsModal() {
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descId}
-        className="mq-modal-panel relative z-10 flex max-h-[min(90dvh,40rem)] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-border-subtle bg-surface text-ink-primary"
+        className="mq-modal-panel relative z-10 flex max-h-[min(90dvh,42rem)] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-border-subtle bg-surface text-ink-primary"
       >
         <div
           style={{ background: 'var(--mq-nav-top-bg)' }}
@@ -173,6 +176,36 @@ export function QuickSettingsModal() {
                   >
                     <span>{opt.label}</span>
                     {selected && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <span className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+              <CalendarDays className="h-3.5 w-3.5 text-accent-emerald" aria-hidden="true" />
+              <span>{t('settings.hijriOffset')}</span>
+            </span>
+            <p className="mb-2.5 text-xs text-ink-muted">{t('settings.hijriOffsetHint')}</p>
+            <div className="grid grid-cols-5 gap-2">
+              {HIJRI_OFFSETS.map((offset) => {
+                const selected = hijriOffset === offset;
+                const display = offset > 0 ? `+${offset}` : String(offset);
+                return (
+                  <button
+                    key={offset}
+                    type="button"
+                    aria-pressed={selected}
+                    aria-label={offset === 0 ? t('settings.hijriDefault') : display}
+                    onClick={() => dispatch(setHijriOffset(offset))}
+                    className={`mq-tabular touch-manipulation flex h-10 items-center justify-center rounded-xl border text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-accent-emerald ${
+                      selected
+                        ? 'border-accent-emerald bg-accent-emerald/14 text-accent-emerald'
+                        : 'border-border-subtle bg-surface-elevated text-ink-secondary hover:border-accent-emerald/40 hover:text-ink-primary'
+                    }`}
+                  >
+                    {display}
                   </button>
                 );
               })}

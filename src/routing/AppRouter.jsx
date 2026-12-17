@@ -2,6 +2,9 @@ import { Suspense, lazy } from 'react';
 import { Route, Routes } from 'react-router';
 import { AppShell } from './layouts/AppShell.jsx';
 
+const PrayerTimesPage = lazy(() =>
+  import('./pages/PrayerTimesPage.jsx').then((mod) => ({ default: mod.PrayerTimesPage })),
+);
 const ShellPreviewPage = lazy(() =>
   import('./pages/ShellPreviewPage.jsx').then((mod) => ({ default: mod.ShellPreviewPage })),
 );
@@ -20,7 +23,7 @@ function RouteFallback() {
       <div className="h-8 w-64 animate-pulse rounded-xl bg-surface-elevated" />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-20 animate-pulse rounded-2xl bg-surface-elevated" />
+          <div key={i} className="h-24 animate-pulse rounded-2xl bg-surface-elevated" />
         ))}
       </div>
     </div>
@@ -39,7 +42,7 @@ export function AppRouter() {
           index
           element={
             <LazyRoute>
-              <ShellPreviewPage titleKey="nav.prayerTimes" />
+              <PrayerTimesPage />
             </LazyRoute>
           }
         />

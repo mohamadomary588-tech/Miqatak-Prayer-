@@ -41,10 +41,22 @@ const preferencesSlice = createSlice({
         state.timeFormat = action.payload;
       }
     },
+    setHijriOffset(state, action) {
+      const value = Number(action.payload);
+      if (Number.isInteger(value) && value >= -2 && value <= 2) {
+        state.hijriOffset = value;
+      }
+    },
   },
 });
 
-export const { setLocale, setTheme, setCalculationMethod, setMadhab, setTimeFormat } =
-  preferencesSlice.actions;
+export const {
+  setLocale,
+  setTheme,
+  setCalculationMethod,
+  setMadhab,
+  setTimeFormat,
+  setHijriOffset,
+} = preferencesSlice.actions;
 
 export default preferencesSlice.reducer;
