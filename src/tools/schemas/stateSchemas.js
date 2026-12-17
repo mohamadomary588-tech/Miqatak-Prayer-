@@ -22,6 +22,9 @@ export const HIJRI_OFFSETS = [-2, -1, 0, 1, 2];
 
 export const MAX_PINNED_CITIES = 16;
 export const MAX_CUSTOM_CITIES = 24;
+export const MAX_CUSTOM_DHIKR = 20;
+export const MAX_TASBIH_TARGET = 10000;
+export const TASBIH_STORAGE_KEY = 'miqatak:tasbih';
 
 export const localizedTextSchema = z.object({
   en: z.string().trim().min(1).max(120),
@@ -56,4 +59,29 @@ export const locationsStateSchema = z.object({
   pinnedCityIds: z.array(z.string().min(1)).min(1).max(MAX_PINNED_CITIES),
   stripPage: z.number().int().min(0).default(0),
   customCities: z.record(z.string().min(1), citySchema).default({}),
+});
+
+export const customDhikrSchema = z.object({
+  id: z.string().trim().min(1).max(64),
+  arabic: z.string().trim().min(1).max(120),
+  transliteration: z.string().trim().max(120).default(''),
+  meaning: z.string().trim().max(160).default(''),
+  defaultTarget: z.number().int().min(0).max(MAX_TASBIH_TARGET).default(33),
+});
+
+export const tasbihProgressEntrySchema = z.object({
+  count: z.number().int().min(0).max(1_000_000).default(0),
+  target: z.number().int().min(0).max(MAX_TASBIH_TARGET).default(33),
+  cycles: z.number().int().min(0).max(100_000).default(0),
+});
+
+export const tasbihStateSchema = z.object({
+  activeDhikrId: z.string().trim().min(1).max(64).default('subhanallah'),
+  progressById: z.record(z.string().min(1), tasbihProgressEntrySchema).default({}),
+  customDhikr: z.array(customDhikrSchema).max(MAX_CUSTOM_DHIKR).default([]),
+  lifetimeTotal: z.number().int().min(0).max(100_000_000).default(0),
+  hapticsEnabled: z.boolean().default(true),
+  showTransliteration: z.boolean().default(true),
+  adhkarDateKey: z.string().trim().max(16).default(''),
+  adhkarCounts: z.record(z.string().min(1), z.number().int().min(0).max(1000)).default({}),
 });

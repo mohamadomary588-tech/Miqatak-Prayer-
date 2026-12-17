@@ -265,7 +265,7 @@
       "rangeHint": "النطاق المدعوم: 1940–2075 م (1360–1497 هـ)."
     }
   },
-    "timetablePage": {
+  "timetablePage": {
     "eyebrow": "جدول مواقيت الصلاة الشهري",
     "monthNavLabel": "التنقل بين أشهر الجدول",
     "previousMonth": "الشهر السابق",
@@ -301,7 +301,7 @@
       "lastThird": "الثلث الأخير"
     }
   },
-    "qiblaPage": {
+  "qiblaPage": {
     "eyebrow": "محدّد القبلة الدقيق",
     "title": "بوصلة القبلة",
     "subtitle": "الاتجاه الفلكي على الدائرة العظمى نحو المسجد الحرام في مكة المكرمة.",
@@ -353,7 +353,7 @@
       "stepMagnetDesc": "ابتعد عن الحواسيب المحمولة ومكبرات الصوت وحوامل السيارة والأغطية المغناطيسية."
     }
   },
-    "sunnahPage": {
+  "sunnahPage": {
     "eyebrow": "أوقات السُّنة وقيام الليل",
     "title": "أوقات السُّنة ومنتصف الليل",
     "subtitle": "أثلاث الليل الشرعية، ووقت صلاة الضحى، وأوقات النهي عن النافلة.",
@@ -430,6 +430,63 @@
       "backToPrayers": "مواقيت الصلاة",
       "openTimetable": "الجدول الشهري"
     }
+  },
+  "tasbihPage": {
+    "eyebrow": "الأذكار اليومية",
+    "title": "المسبحة الإلكترونية والأذكار",
+    "subtitle": "عدّاد تسبيح هادئ وخالٍ من التشتيت مع قوائم أذكار يومية منظّمة.",
+    "tabs": {
+      "counter": "المسبحة الإلكترونية",
+      "adhkar": "الأذكار اليومية"
+    },
+    "stats": {
+      "lifetime": "إجمالي التسبيحات",
+      "cycles": "الدورات",
+      "dailyAdhkar": "أذكار اليوم"
+    },
+    "haptics": {
+      "on": "الاهتزاز مفعل",
+      "off": "الاهتزاز متوقف",
+      "toggleLabel": "تبديل الاهتزاز عند الضغط"
+    },
+    "counter": {
+      "selectDhikr": "اختر الذكر",
+      "customBadge": "مخصّص",
+      "addCustom": "إضافة ذكر مخصص",
+      "closeForm": "إلغاء",
+      "arabicLabel": "نص الذكر",
+      "arabicPlaceholder": "مثال: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+      "translitLabel": "النطق اللاتيني (اختياري)",
+      "translitPlaceholder": "مثال: SubhanAllahi wa bihamdih",
+      "meaningLabel": "ملاحظة أو معنى مختصر (اختياري)",
+      "meaningPlaceholder": "معنى مختصر أو تذكير شخصي",
+      "targetLabel": "العدد المستهدف",
+      "saveDhikr": "حفظ الذكر",
+      "deleteCustom": "حذف الذكر المخصص",
+      "limitReached": "تم بلوغ الحد الأقصى (20 ذكرًا مخصصًا). احذف أحدها لإضافة ذكر جديد.",
+      "invalidInput": "يرجى إدخال نص الذكر قبل الحفظ.",
+      "tapHint": "اضغط على الدائرة أو مفتاح المسافة",
+      "tapAriaLabel": "زيادة عداد التسبيح",
+      "freeMode": "مفتوح",
+      "targetStepLabel": "هدف الدورة",
+      "undo": "تراجع",
+      "reset": "تصفير",
+      "confirmReset": "اضغط مجددًا للتأكيد",
+      "cycleCompleted": "اكتملت الدورة بنجاح!"
+    },
+    "adhkar": {
+      "categories": {
+        "afterPrayer": "بعد الصلاة",
+        "morning": "أذكار الصباح",
+        "evening": "أذكار المساء",
+        "sleep": "أذكار النوم"
+      },
+      "showTranslit": "النطق اللاتيني",
+      "resetCategory": "إعادة ضبط القسم",
+      "completed": "مكتمل",
+      "tapToCount": "اضغط للعدّ",
+      "progressLabel": "تقدم القسم",
+      "dailyResetNote": "تُعاد قائمة الأذكار تلقائيًا مع بداية كل يوم جديد حسب توقيت مدينتك النشطة."
+    }
   }
-
 }

@@ -2,6 +2,12 @@ import { Suspense, lazy } from "react";
 import { Route, Routes } from "react-router";
 import { AppShell } from "./layouts/AppShell.jsx";
 
+const TasbihAdhkarPage = lazy(() =>
+  import("./pages/TasbihAdhkarPage.jsx").then((mod) => ({
+    default: mod.TasbihAdhkarPage,
+  })),
+);
+
 const SunnahTimesPage = lazy(() =>
   import("./pages/SunnahTimesPage.jsx").then((mod) => ({
     default: mod.SunnahTimesPage,
@@ -109,10 +115,11 @@ export function AppRouter() {
           path="tools/tasbih"
           element={
             <LazyRoute>
-              <ShellPreviewPage titleKey="nav.tools.tasbih" />
+              <TasbihAdhkarPage />
             </LazyRoute>
           }
         />
+
         <Route
           path="tools/sunnah"
           element={

@@ -432,6 +432,65 @@
       "backToPrayers": "Prayer Times",
       "openTimetable": "Monthly Timetable"
     }
+  },
+    "tasbihPage": {
+    "eyebrow": "Daily Remembrance",
+    "title": "Digital Tasbih & Adhkar",
+    "subtitle": "Calm, distraction-free remembrance counter paired with structured daily Adhkar checklists.",
+    "tabs": {
+      "counter": "Tasbih Counter",
+      "adhkar": "Daily Adhkar"
+    },
+    "stats": {
+      "lifetime": "Total Count",
+      "cycles": "Cycles",
+      "dailyAdhkar": "Today's Adhkar"
+    },
+    "haptics": {
+      "on": "Haptics On",
+      "off": "Haptics Off",
+      "toggleLabel": "Toggle vibration feedback"
+    },
+    "counter": {
+      "selectDhikr": "Choose Dhikr",
+      "customBadge": "Custom",
+      "addCustom": "Add Custom Dhikr",
+      "closeForm": "Cancel",
+      "arabicLabel": "Arabic or Primary Text",
+      "arabicPlaceholder": "e.g. سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+      "translitLabel": "Transliteration (Optional)",
+      "translitPlaceholder": "e.g. SubhanAllahi wa bihamdih",
+      "meaningLabel": "Short Meaning (Optional)",
+      "meaningPlaceholder": "Brief personal note or meaning",
+      "targetLabel": "Target Count",
+      "saveDhikr": "Save Dhikr",
+      "deleteCustom": "Delete custom dhikr",
+      "limitReached": "Maximum of 20 custom dhikr items reached. Remove one to add another.",
+      "invalidInput": "Please enter the dhikr text before saving.",
+      "tapHint": "Tap circle or press Space",
+      "tapAriaLabel": "Increment tasbih count",
+      "freeMode": "Unlimited",
+      "targetStepLabel": "Cycle Target",
+      "undo": "Undo",
+      "reset": "Reset",
+      "confirmReset": "Tap again to reset",
+      "cycleCompleted": "Cycle completed!"
+    },
+    "adhkar": {
+      "categories": {
+        "afterPrayer": "After Prayer",
+        "morning": "Morning",
+        "evening": "Evening",
+        "sleep": "Before Sleep"
+      },
+      "showTranslit": "Transliteration",
+      "resetCategory": "Reset Section",
+      "completed": "Completed",
+      "tapToCount": "Tap to count",
+      "progressLabel": "Section progress",
+      "dailyResetNote": "Checklist resets automatically each new day in your active city's timezone."
+    }
   }
+
 
 }
