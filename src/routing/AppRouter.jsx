@@ -2,6 +2,12 @@ import { Suspense, lazy } from "react";
 import { Route, Routes } from "react-router";
 import { AppShell } from "./layouts/AppShell.jsx";
 
+const QiblaCompassPage = lazy(() =>
+  import("./pages/QiblaCompassPage.jsx").then((mod) => ({
+    default: mod.QiblaCompassPage,
+  })),
+);
+
 const MonthlyTimetablePage = lazy(() =>
   import("./pages/MonthlyTimetablePage.jsx").then((mod) => ({
     default: mod.MonthlyTimetablePage,
@@ -88,10 +94,11 @@ export function AppRouter() {
           path="tools/qibla"
           element={
             <LazyRoute>
-              <ShellPreviewPage titleKey="nav.tools.qibla" />
+              <QiblaCompassPage />
             </LazyRoute>
           }
         />
+
         <Route
           path="tools/tasbih"
           element={
