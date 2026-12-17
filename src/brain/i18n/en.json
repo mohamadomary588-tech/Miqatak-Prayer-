@@ -354,5 +354,84 @@
       "stepMagnetTitle": "Avoid Magnetic Interference",
       "stepMagnetDesc": "Step away from laptops, speakers, car mounts, and magnetic phone cases."
     }
+  },
+    "sunnahPage": {
+    "eyebrow": "Sunnah & Night Devotion",
+    "title": "Sunnah & Midnight Times",
+    "subtitle": "Islamic night divisions, Duha voluntary window, and prohibited solar boundaries.",
+    "activePhaseLabel": "Current Window",
+    "nextTransitionLabel": "Next Transition",
+    "endsIn": "Window Ends In",
+    "localTime": "Local City Time",
+    "windowProgress": "Current Sunnah window progress",
+    "elapsedLabel": "Window elapsed",
+    "viewingOtherDayTitle": "Date Preview",
+    "viewingOtherDayNote": "Live phase tracking pauses while inspecting another date.",
+    "preFajrNightNotice": "Showing tonight's active night cycle (yesterday's Maghrib to today's Fajr).",
+    "nightLengthLabel": "Total Night",
+    "daylightLengthLabel": "Total Daylight",
+    "nightTimeline": {
+      "title": "Night Division Timeline",
+      "subtitle": "Proportional breakdown from Maghrib sunset to Fajr dawn.",
+      "activeNow": "Current position in night cycle",
+      "maghrib": "Maghrib",
+      "firstThird": "End of 1st Third",
+      "midnight": "Midnight",
+      "lastThird": "Last Third",
+      "fajr": "Fajr"
+    },
+    "voluntary": {
+      "title": "Voluntary & Night Devotion Windows",
+      "subtitle": "Calculated from the active city's solar and astronomical boundaries.",
+      "durationLabel": "Span",
+      "duhaTitle": "Duha Prayer Window",
+      "duhaDesc": "Starts 15 minutes after sunrise until 10 minutes before Dhuhr.",
+      "firstThirdTitle": "First Third of the Night",
+      "firstThirdDesc": "Preferred early-night period from Maghrib through the first third.",
+      "midnightTitle": "Islamic Midnight (Half Night)",
+      "midnightDesc": "Exact midpoint between Maghrib and Fajr — end of preferred Isha time.",
+      "lastThirdTitle": "Last Third of the Night (Tahajjud)",
+      "lastThirdDesc": "Peak night devotion and Suhoor period extending until Fajr dawn."
+    },
+    "prohibited": {
+      "title": "Prohibited Voluntary Prayer Windows",
+      "subtitle": "Three brief solar-boundary intervals when general voluntary prayers are avoided.",
+      "note": "Obligatory prayers due or missed are still performed on time; these boundaries apply to general voluntary (nafl) prayers.",
+      "sunriseTitle": "Post-Sunrise Rising",
+      "sunriseDesc": "From sunrise until the sun rises a spear's height (~15 min).",
+      "zenithTitle": "Solar Zenith (Istiwa / Zawal)",
+      "zenithDesc": "When the sun reaches its highest meridian just before Dhuhr (~10 min).",
+      "sunsetTitle": "Pre-Sunset Setting",
+      "sunsetDesc": "As the sun turns pale and sets right before Maghrib (~15 min).",
+      "minutesUnit": "min"
+    },
+    "status": {
+      "active": "Active Now",
+      "upcoming": "Upcoming",
+      "passed": "Passed"
+    },
+    "phases": {
+      "fajrWindow": "Fajr Dawn Window",
+      "prohibitedSunrise": "Prohibited: Sunrise",
+      "duha": "Duha Voluntary Window",
+      "prohibitedZenith": "Prohibited: Solar Zenith",
+      "dhuhrAsrWindow": "Midday & Afternoon",
+      "prohibitedSunset": "Prohibited: Sunset",
+      "firstThird": "First Third of Night",
+      "beforeMidnight": "Before Islamic Midnight",
+      "middleNight": "After Midnight",
+      "lastThird": "Last Third (Tahajjud)"
+    },
+    "phaseKinds": {
+      "voluntary": "Recommended",
+      "prohibited": "Prohibited Boundary",
+      "night": "Night Cycle",
+      "standard": "Daytime Window"
+    },
+    "links": {
+      "backToPrayers": "Prayer Times",
+      "openTimetable": "Monthly Timetable"
+    }
   }
+
 }
