@@ -117,14 +117,17 @@ export function TasbihCounterPanel({
       ? activeDhikr.meaning
       : (activeDhikr.meaning?.[locale] ?? "");
 
+  const isLongFocalText = (activeDhikr.arabic?.length ?? 0) > 55;
+  const isLargeCount = progress.count >= 1000;
+
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-      {/* Left/End Column: Dhikr Selector + Custom Form */}
+    <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      {/* Dhikr Selector & Custom Dhikr Manager */}
       <section
         aria-labelledby="mq-dhikr-selector-heading"
-        className="rounded-3xl border border-border-subtle bg-surface p-5 lg:col-span-5"
+        className="w-full min-w-0 rounded-3xl border border-border-subtle bg-surface p-4 sm:p-5 lg:col-span-5"
       >
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2
             id="mq-dhikr-selector-heading"
             className="text-sm font-bold uppercase tracking-wider text-ink-muted"
@@ -138,7 +141,7 @@ export function TasbihCounterPanel({
               setShowAddForm((prev) => !prev);
               setFormError(null);
             }}
-            className="touch-manipulation inline-flex items-center gap-1 rounded-xl border border-border-subtle bg-surface-elevated px-3 py-1.5 text-xs font-semibold text-accent-emerald transition-colors hover:border-accent-emerald/50 focus-visible:outline-2 focus-visible:outline-accent-emerald"
+            className="touch-manipulation inline-flex shrink-0 items-center gap-1 rounded-xl border border-border-subtle bg-surface-elevated px-3 py-1.5 text-xs font-semibold text-accent-emerald transition-colors hover:border-accent-emerald/50 focus-visible:outline-2 focus-visible:outline-accent-emerald"
           >
             {showAddForm ? (
               <>
@@ -157,29 +160,29 @@ export function TasbihCounterPanel({
         {showAddForm && (
           <form
             onSubmit={handleSubmitCustom}
-            className="mt-4 space-y-3 rounded-2xl border border-accent-emerald/35 bg-surface-elevated/85 p-4"
+            className="mt-4 min-w-0 space-y-3 rounded-2xl border border-accent-emerald/35 bg-surface-elevated/85 p-3.5 sm:p-4"
           >
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="mq-custom-arabic"
                 className="mb-1 block text-xs font-semibold text-ink-secondary"
               >
                 {t("tasbihPage.counter.arabicLabel")}
               </label>
-              <input
+              <textarea
                 id="mq-custom-arabic"
-                type="text"
+                rows={2}
                 maxLength={120}
                 required
                 value={draftArabic}
                 onChange={(e) => setDraftArabic(e.target.value)}
                 placeholder={t("tasbihPage.counter.arabicPlaceholder")}
-                className="h-10 w-full rounded-xl border border-border-subtle bg-surface px-3 text-sm text-ink-primary focus:border-accent-emerald focus:outline-none"
+                className="w-full resize-none rounded-xl border border-border-subtle bg-surface px-3 py-2 text-sm leading-relaxed text-ink-primary focus:border-accent-emerald focus:outline-none"
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              <div>
+            <div className="grid min-w-0 grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div className="min-w-0">
                 <label
                   htmlFor="mq-custom-translit"
                   className="mb-1 block text-xs font-semibold text-ink-secondary"
@@ -193,11 +196,11 @@ export function TasbihCounterPanel({
                   value={draftTranslit}
                   onChange={(e) => setDraftTranslit(e.target.value)}
                   placeholder={t("tasbihPage.counter.translitPlaceholder")}
-                  className="h-10 w-full rounded-xl border border-border-subtle bg-surface px-3 text-xs text-ink-primary focus:border-accent-emerald focus:outline-none"
+                  className="h-10 w-full min-w-0 rounded-xl border border-border-subtle bg-surface px-3 text-xs text-ink-primary focus:border-accent-emerald focus:outline-none"
                 />
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <label
                   htmlFor="mq-custom-target"
                   className="mb-1 block text-xs font-semibold text-ink-secondary"
@@ -211,12 +214,12 @@ export function TasbihCounterPanel({
                   max={10000}
                   value={draftTarget}
                   onChange={(e) => setDraftTarget(Number(e.target.value))}
-                  className="mq-tabular h-10 w-full rounded-xl border border-border-subtle bg-surface px-3 text-xs font-semibold text-ink-primary focus:border-accent-emerald focus:outline-none"
+                  className="mq-tabular h-10 w-full min-w-0 rounded-xl border border-border-subtle bg-surface px-3 text-xs font-semibold text-ink-primary focus:border-accent-emerald focus:outline-none"
                 />
               </div>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="mq-custom-meaning"
                 className="mb-1 block text-xs font-semibold text-ink-secondary"
@@ -230,14 +233,14 @@ export function TasbihCounterPanel({
                 value={draftMeaning}
                 onChange={(e) => setDraftMeaning(e.target.value)}
                 placeholder={t("tasbihPage.counter.meaningPlaceholder")}
-                className="h-10 w-full rounded-xl border border-border-subtle bg-surface px-3 text-xs text-ink-primary focus:border-accent-emerald focus:outline-none"
+                className="h-10 w-full min-w-0 rounded-xl border border-border-subtle bg-surface px-3 text-xs text-ink-primary focus:border-accent-emerald focus:outline-none"
               />
             </div>
 
             {formError && (
               <p
                 role="alert"
-                className="rounded-xl border border-amber-500/35 bg-amber-500/12 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-300"
+                className="whitespace-normal wrap-break-words rounded-xl border border-amber-500/35 bg-amber-500/12 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-300"
               >
                 {formError}
               </p>
@@ -252,11 +255,14 @@ export function TasbihCounterPanel({
           </form>
         )}
 
-        <ul className="mt-4 space-y-2">
+        <ul className="mt-4 min-w-0 space-y-2">
           {allDhikr.map((item) => {
             const selected = item.id === activeDhikr.id;
             return (
-              <li key={item.id} className="flex items-stretch gap-1.5">
+              <li
+                key={item.id}
+                className="flex w-full min-w-0 items-stretch gap-1.5"
+              >
                 <button
                   type="button"
                   aria-pressed={selected}
@@ -264,28 +270,28 @@ export function TasbihCounterPanel({
                     onSelectDhikr(item.id);
                     setConfirmReset(false);
                   }}
-                  className={`touch-manipulation flex flex-1 items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 text-start transition-colors focus-visible:outline-2 focus-visible:outline-accent-emerald ${
+                  className={`touch-manipulation flex min-w-0 flex-1 items-start justify-between gap-2.5 rounded-2xl border px-3 py-3 text-start transition-colors focus-visible:outline-2 focus-visible:outline-accent-emerald sm:px-3.5 ${
                     selected
                       ? "border-accent-emerald bg-accent-emerald/12 ring-1 ring-accent-emerald/30"
                       : "border-border-subtle bg-surface-elevated/60 hover:border-accent-emerald/40 hover:bg-surface-elevated"
                   }`}
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <span
                       lang="ar"
                       dir="rtl"
-                      className="block truncate text-sm font-bold text-ink-primary sm:text-base"
+                      className="block w-full whitespace-normal  wrap:anywhere text-sm font-bold leading-relaxed text-ink-primary ltr:text-left rtl:text-right sm:text-base"
                     >
                       {item.arabic}
                     </span>
                     {item.transliteration && (
-                      <span className="mt-0.5 block truncate text-xs text-ink-muted">
+                      <span className="mt-0.5 block w-full whitespace-normal wrap:anywhere text-xs leading-snug text-ink-muted">
                         {item.transliteration}
                       </span>
                     )}
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-1.5">
+                  <div className="flex shrink-0 flex-col items-end gap-1 pt-0.5 sm:flex-row sm:items-center sm:gap-1.5">
                     {item.isCustom && (
                       <span className="rounded-full bg-accent-gold/15 px-2 py-0.5 text-[10px] font-bold text-accent-gold">
                         {t("tasbihPage.counter.customBadge")}
@@ -313,26 +319,30 @@ export function TasbihCounterPanel({
         </ul>
       </section>
 
-      {/* Right/Start Focal Counter Canvas */}
+      {/* Focal Counter Canvas */}
       <section
         aria-label={t("tasbihPage.tabs.counter")}
-        className="flex flex-col items-center rounded-3xl border border-border-subtle bg-surface p-6 text-center sm:p-8 lg:col-span-7"
+        className="flex w-full min-w-0 flex-col items-center rounded-3xl border border-border-subtle bg-surface p-5 text-center sm:p-8 lg:col-span-7"
       >
-        <div className="max-w-lg space-y-1.5">
+        <div className="w-full max-w-lg min-w-0 space-y-1.5">
           <p
             lang="ar"
             dir="rtl"
-            className="text-2xl font-bold leading-relaxed text-ink-primary sm:text-3xl"
+            className={`whitespace-normal wrap:anywhere font-bold text-ink-primary ${
+              isLongFocalText
+                ? "text-xl leading-loose sm:text-2xl"
+                : "text-2xl leading-relaxed sm:text-3xl"
+            }`}
           >
             {activeDhikr.arabic}
           </p>
           {activeDhikr.transliteration && (
-            <p className="text-sm font-semibold text-accent-emerald">
+            <p className="whitespace-normal wrap:anywhere text-sm font-semibold text-accent-emerald">
               {activeDhikr.transliteration}
             </p>
           )}
           {activeMeaning && (
-            <p className="text-xs leading-relaxed text-ink-muted">
+            <p className="whitespace-normal wrap:anywhere text-xs leading-relaxed text-ink-muted">
               {activeMeaning}
             </p>
           )}
@@ -391,9 +401,13 @@ export function TasbihCounterPanel({
             aria-label={`${t("tasbihPage.counter.tapAriaLabel")}: ${progress.count}${
               hasTarget ? ` / ${progress.target}` : ""
             }`}
-            className="touch-manipulation absolute inset-5 flex select-none flex-col items-center justify-center rounded-full border border-border-subtle bg-surface-elevated/85 shadow-inner transition-transform active:scale-[0.97] hover:border-accent-emerald/55 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-emerald"
+            className="touch-manipulation absolute inset-5 flex select-none flex-col items-center justify-center overflow-hidden rounded-full border border-border-subtle bg-surface-elevated/85 px-5 shadow-inner transition-transform active:scale-[0.97] hover:border-accent-emerald/55 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-emerald"
           >
-            <span className="mq-tabular text-5xl font-bold tracking-tight text-ink-primary sm:text-6xl">
+            <span
+              className={`mq-tabular font-bold tracking-tight text-ink-primary ${
+                isLargeCount ? "text-4xl sm:text-5xl" : "text-5xl sm:text-6xl"
+              }`}
+            >
               {progress.count}
             </span>
             <span className="mq-tabular mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-ink-muted">
@@ -409,7 +423,7 @@ export function TasbihCounterPanel({
                 </>
               )}
             </span>
-            <span className="mt-3 text-[11px] font-medium text-accent-emerald">
+            <span className="mt-2.5 max-w-42 text-[11px] font-medium leading-tight text-accent-emerald">
               {t("tasbihPage.counter.tapHint")}
             </span>
           </button>
