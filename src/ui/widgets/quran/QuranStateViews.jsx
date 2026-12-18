@@ -53,24 +53,31 @@ export function QuranSurahSkeleton({ label }) {
     </div>
   );
 }
-
-export function QuranErrorPanel({ errorCode, onRetry, t }) {
+export function QuranErrorPanel({ errorCode, onRetry, compact = false, t }) {
   const safeCode = KNOWN_ERROR_CODES.has(errorCode) ? errorCode : "DEFAULT";
 
   return (
     <section
       role="alert"
-      className="flex flex-col items-center justify-center gap-4 rounded-3xl border border-amber-500/35 bg-surface p-6 text-center sm:p-10"
+      className={`flex flex-col items-center justify-center rounded-3xl border border-amber-500/35 bg-surface text-center ${
+        compact ? "gap-3 p-4" : "gap-4 p-6 sm:p-10"
+      }`}
     >
       <span
         aria-hidden="true"
-        className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-500"
+        className={`inline-flex items-center justify-center rounded-2xl bg-amber-500/15 text-amber-500 ${
+          compact ? "h-10 w-10" : "h-12 w-12"
+        }`}
       >
-        <AlertTriangle className="h-6 w-6" />
+        <AlertTriangle className={compact ? "h-5 w-5" : "h-6 w-6"} />
       </span>
 
       <div className="max-w-md space-y-1.5">
-        <h2 className="text-base font-bold text-ink-primary sm:text-lg">
+        <h2
+          className={`font-bold text-ink-primary ${
+            compact ? "text-sm" : "text-base sm:text-lg"
+          }`}
+        >
           {t("quranPage.states.errorTitle")}
         </h2>
         <p className="text-xs leading-relaxed text-ink-secondary sm:text-sm">
@@ -82,7 +89,7 @@ export function QuranErrorPanel({ errorCode, onRetry, t }) {
         <button
           type="button"
           onClick={onRetry}
-          className="touch-manipulation inline-flex items-center gap-2 rounded-xl bg-accent-emerald px-4 py-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-emerald"
+          className="touch-manipulation inline-flex items-center gap-2 rounded-xl bg-accent-emerald px-4 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-emerald"
         >
           <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
           <span>{t("quranPage.states.retry")}</span>

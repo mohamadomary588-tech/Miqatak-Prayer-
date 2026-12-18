@@ -3,6 +3,10 @@ import { Route, Routes } from "react-router";
 import { AppShell } from "./layouts/AppShell.jsx";
 
 
+
+
+
+
 const QuranReaderPage = lazy(() =>
   import('./pages/QuranReaderPage.jsx').then((mod) => ({
     default: mod.QuranReaderPage,

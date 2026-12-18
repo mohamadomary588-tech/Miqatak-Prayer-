@@ -152,6 +152,7 @@ function DirectoryBody({
               <QuranErrorPanel
                 errorCode={indexError}
                 onRetry={onRetryIndex}
+                compact
                 t={t}
               />
             ) : filteredSurahs.length === 0 ? (
@@ -335,7 +336,7 @@ export function SurahDirectoryPanel({
       {/* Desktop Sticky Sidebar */}
       <aside
         aria-label={t("quranPage.directory.title")}
-        className="hidden h-[calc(100vh-8.5rem)] max-h-288 min-w-0 flex-col rounded-3xl border border-border-subtle bg-surface p-4 lg:sticky lg:top-24 lg:flex"
+        className="hidden h-[calc(100vh-13.5rem)] max-h-184 min-w-0 flex-col rounded-3xl border border-border-subtle bg-surface p-4 lg:sticky lg:top-48 lg:flex"
       >
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="text-sm font-bold uppercase tracking-wider text-ink-muted">
