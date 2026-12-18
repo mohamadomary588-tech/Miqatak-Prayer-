@@ -92,10 +92,9 @@
     "format12h": "12-Hour (AM/PM)",
     "format24h": "24-Hour",
     "done": "Done",
-        "hijriOffset": "Hijri Date Adjustment",
+    "hijriOffset": "Hijri Date Adjustment",
     "hijriOffsetHint": "Fine-tune the Umm Al-Qura calendar by -2 to +2 days for local moon sighting.",
     "hijriDefault": "0 (Default)"
-
   },
   "methods": {
     "UmmAlQura": "Umm Al-Qura (Makkah)",
@@ -120,7 +119,7 @@
     "notFoundTitle": "Page Not Found",
     "backHome": "Return to Prayer Times"
   },
-    "footer": {
+  "footer": {
     "description": "Astronomically calculated prayer times, Hijri dates, and daily devotional tools across cities and states worldwide.",
     "activeProfile": "Active Calculation Profile",
     "activeCity": "Active City",
@@ -132,7 +131,7 @@
     "privacyNote": "Preferences stay in your browser — zero tracking cookies.",
     "rights": "All rights reserved."
   },
-    "prayerPage": {
+  "prayerPage": {
     "nextPrayer": "Next Prayer",
     "tomorrowBadge": "Tomorrow",
     "localTime": "Local City Time",
@@ -159,7 +158,7 @@
       "next": "Next",
       "upcoming": "Upcoming"
     },
-        "gps": {
+    "gps": {
       "locateMe": "Locate Me",
       "locating": "Locating...",
       "located": "Location updated using device GPS.",
@@ -209,7 +208,7 @@
       }
     }
   },
-    "calendarPage": {
+  "calendarPage": {
     "eyebrow": "Dual Hijri & Gregorian Calendar",
     "todayButton": "Today",
     "monthNavLabel": "Calendar month navigation",
@@ -303,7 +302,7 @@
       "lastThird": "Last Third"
     }
   },
-    "qiblaPage": {
+  "qiblaPage": {
     "eyebrow": "Precision Qibla Finder",
     "title": "Qibla Compass",
     "subtitle": "Astronomical great-circle bearing to Al-Masjid al-Haram in Makkah.",
@@ -355,7 +354,7 @@
       "stepMagnetDesc": "Step away from laptops, speakers, car mounts, and magnetic phone cases."
     }
   },
-    "sunnahPage": {
+  "sunnahPage": {
     "eyebrow": "Sunnah & Night Devotion",
     "title": "Sunnah & Midnight Times",
     "subtitle": "Islamic night divisions, Duha voluntary window, and prohibited solar boundaries.",
@@ -433,7 +432,7 @@
       "openTimetable": "Monthly Timetable"
     }
   },
-    "tasbihPage": {
+  "tasbihPage": {
     "eyebrow": "Daily Remembrance",
     "title": "Digital Tasbih & Adhkar",
     "subtitle": "Calm, distraction-free remembrance counter paired with structured daily Adhkar checklists.",
@@ -490,7 +489,93 @@
       "progressLabel": "Section progress",
       "dailyResetNote": "Checklist resets automatically each new day in your active city's timezone."
     }
+  },
+  "quranPage": {
+    "eyebrow": "The Noble Quran",
+    "title": "Al-Quran",
+    "subtitle": "Verified Uthmani script with optional English translation, bookmarks, and calm reading controls.",
+    "chooseSurah": "Surahs",
+    "continueReading": "Continue Reading",
+    "bookmarksCount": "Bookmarks",
+    "surahCountBadge": "114 Surahs",
+    "directory": {
+      "title": "Surah Directory",
+      "closeDrawer": "Close Surah directory",
+      "tabs": {
+        "surahs": "Surahs",
+        "bookmarks": "Bookmarks"
+      },
+      "searchLabel": "Search Surahs",
+      "searchPlaceholder": "Search by name or number...",
+      "clearSearch": "Clear search",
+      "filters": {
+        "all": "All",
+        "meccan": "Meccan",
+        "medinan": "Medinan"
+      },
+      "ayahsUnit": "Ayahs",
+      "noMatches": "No Surahs match your search.",
+      "noBookmarksTitle": "No bookmarks yet",
+      "noBookmarksDesc": "Tap the bookmark icon on any Ayah to save it for quick return.",
+      "removeBookmark": "Remove bookmark",
+      "ayahShort": "Ayah"
+    },
+    "toolbar": {
+      "fontSizeLabel": "Arabic text size",
+      "scales": {
+        "sm": "S",
+        "md": "M",
+        "lg": "L",
+        "xl": "XL"
+      },
+      "translationToggle": "Toggle English translation",
+      "translationShort": "Translation",
+      "modeLabel": "Reading view",
+      "modes": {
+        "cards": "Verses",
+        "flow": "Mushaf Flow"
+      },
+      "prevSurah": "Previous Surah",
+      "nextSurah": "Next Surah"
+    },
+    "reader": {
+      "revelation": {
+        "Meccan": "Meccan",
+        "Medinan": "Medinan"
+      },
+      "surahLabel": "Surah",
+      "ayahsLabel": "Ayahs",
+      "juzLabel": "Juz",
+      "pageLabel": "Page",
+      "sajdaBadge": "Sajdah",
+      "sajdaHint": "Verse of prostration during recitation",
+      "copyAyah": "Copy Ayah",
+      "copied": "Copied",
+      "copyFailed": "Clipboard unavailable",
+      "bookmarkAdd": "Bookmark Ayah",
+      "bookmarkRemove": "Remove Ayah bookmark",
+      "bookmarkLimitReached": "Maximum of 50 bookmarks reached. Remove one to save another.",
+      "markLastRead": "Mark reading position",
+      "lastReadSaved": "Reading position saved",
+      "translationNotice": "English translation (Saheeh International) represents an interpretation of meanings; the Arabic Uthmani text is the Noble Quran.",
+      "sourceAttribution": "Verified source: Uthmani Script (quran-uthmani) & Saheeh International (en.sahih) via AlQuran Cloud.",
+      "flowHint": "Tap any verse number to bookmark or copy.",
+      "dismissNotice": "Dismiss notice"
+    },
+    "states": {
+      "loadingIndex": "Loading Surah directory...",
+      "loadingSurah": "Loading Surah...",
+      "retry": "Try Again",
+      "errorTitle": "Unable to load Quran text",
+      "errors": {
+        "TIMEOUT": "The verified Quran service took too long to respond. Check your connection and try again.",
+        "NETWORK_ERROR": "You appear to be offline or unable to reach the verified Quran service.",
+        "HTTP_ERROR": "The Quran text service is temporarily unavailable. Please try again shortly.",
+        "ALIGNMENT_ERROR": "Verse alignment verification failed. Display was blocked to protect textual accuracy.",
+        "EDITION_MISMATCH": "The required Uthmani and English editions were not returned by the server.",
+        "INVALID_PAYLOAD": "The received data failed integrity validation and was safely rejected.",
+        "DEFAULT": "An unexpected issue prevented loading the verified Quran text."
+      }
+    }
   }
-
-
 }

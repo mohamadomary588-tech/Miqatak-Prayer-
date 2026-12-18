@@ -2,6 +2,15 @@ import { Suspense, lazy } from "react";
 import { Route, Routes } from "react-router";
 import { AppShell } from "./layouts/AppShell.jsx";
 
+
+const QuranReaderPage = lazy(() =>
+  import('./pages/QuranReaderPage.jsx').then((mod) => ({
+    default: mod.QuranReaderPage,
+  })),
+);
+
+
+
 const TasbihAdhkarPage = lazy(() =>
   import("./pages/TasbihAdhkarPage.jsx").then((mod) => ({
     default: mod.TasbihAdhkarPage,
@@ -94,14 +103,15 @@ export function AppRouter() {
           }
         />
 
-        <Route
+            <Route
           path="quran"
           element={
             <LazyRoute>
-              <ShellPreviewPage titleKey="nav.alQuran" />
+              <QuranReaderPage />
             </LazyRoute>
           }
         />
+
         <Route
           path="tools/qibla"
           element={

@@ -85,3 +85,34 @@ export const tasbihStateSchema = z.object({
   adhkarDateKey: z.string().trim().max(16).default(''),
   adhkarCounts: z.record(z.string().min(1), z.number().int().min(0).max(1000)).default({}),
 });
+
+
+export const MAX_QURAN_BOOKMARKS = 50;
+export const QURAN_STORAGE_KEY = 'miqatak:quran';
+export const QURAN_FONT_SCALES = ['sm', 'md', 'lg', 'xl'];
+export const QURAN_READING_MODES = ['cards', 'flow'];
+
+export const quranBookmarkSchema = z.object({
+  key: z.string().trim().regex(/^\d{1,3}:\d{1,3}$/),
+  surahNumber: z.number().int().min(1).max(114),
+  ayahNumber: z.number().int().min(1).max(286),
+  surahNameAr: z.string().trim().min(1).max(120),
+  surahNameEn: z.string().trim().min(1).max(120),
+  savedAt: z.number().int().nonnegative(),
+});
+
+export const quranLastReadSchema = z.object({
+  surahNumber: z.number().int().min(1).max(114),
+  ayahNumber: z.number().int().min(1).max(286).default(1),
+  surahNameAr: z.string().trim().min(1).max(120),
+  surahNameEn: z.string().trim().min(1).max(120),
+  updatedAt: z.number().int().nonnegative(),
+});
+
+export const quranPrefsSchema = z.object({
+  fontScale: z.enum(QURAN_FONT_SCALES).default('md'),
+  showTranslation: z.boolean().default(true),
+  readingMode: z.enum(QURAN_READING_MODES).default('cards'),
+  lastRead: quranLastReadSchema.nullable().default(null),
+  bookmarks: z.array(quranBookmarkSchema).max(MAX_QURAN_BOOKMARKS).default([]),
+});
