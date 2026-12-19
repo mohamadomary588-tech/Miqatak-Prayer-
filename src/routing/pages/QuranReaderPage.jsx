@@ -1,3 +1,4 @@
+import { ensureQuranFontLoaded } from "@tools/quran/quranFontLoader.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "@brain/i18n/useTranslation.js";
@@ -70,6 +71,10 @@ export function QuranReaderPage() {
   const noticeTimerRef = useRef(null);
 
   // Persist bounded user preferences & bookmarks
+    useEffect(() => {
+    ensureQuranFontLoaded();
+  }, []);
+
   useEffect(() => {
     saveQuranPrefs(prefs);
   }, [prefs]);

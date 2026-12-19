@@ -1,21 +1,27 @@
 # Miqatak | ميقاتك
 
-> Bilingual (English LTR / Arabic RTL) Islamic prayer times and devotional tools web application with client-side astronomical precision across worldwide cities and states.
+> Bilingual (English LTR / Arabic RTL) Islamic prayer times, Al-Quran reader, and devotional tools web application with client-side astronomical precision across worldwide cities and states.
 
 ## Core Capabilities
-- Real-time multi-timezone prayer calculations powered by the Adhan astronomical library with high-latitude rule support and automatic regional authority mapping.
-- Worldwide country, state/governorate, and city search via Open-Meteo Geocoding with verified IANA timezones.
-- Configurable calculation methods (Auto by City Authority, Umm Al-Qura, Muslim World League, Egyptian, Dubai, Qatar, Kuwait, Moonsighting Committee, ISNA, Karachi, Singapore, Turkey) and Asr juristic madhabs (Standard / Hanafi).
-- Privacy-first architecture: preferences and pinned cities persist locally in the browser with Zod validation and zero tracking cookies.
+- Real-time multi-timezone prayer calculations computed locally via the open-source Adhan astronomical library with high-latitude rules and automatic regional calculation-authority mapping.
+- Worldwide country, state/governorate, and city search via Open-Meteo Geocoding with verified IANA timezones, plus optional opt-in reverse lookup via BigDataCloud.
+- Configurable calculation authorities (Auto by City Authority, Muslim World League, Umm Al-Qura, Egyptian General Authority, Karachi, ISNA, Dubai, Kuwait, Qatar, MUIS Singapore, Turkey Diyanet) and Asr juristic schools (Shafi'i / Maliki / Hanbali 1x shadow vs. Hanafi 2x shadow).
+- Verified Al-Quran Reader fetching Uthmani Arabic script (`quran-uthmani`) and optional Saheeh International English translation (`en.sahih`) via AlQuran Cloud with runtime Zod schema and verse-alignment verification.
+- Privacy-first local state: saved cities, preferences, Tasbih progress, and Quran bookmarks persist strictly in browser `localStorage` with Zod validation, zero accounts, and zero tracking cookies.
+
+## Religious & Methodological Transparency
+- Astronomical prayer times may differ by 1-5 minutes from a local mosque due to elevation, refraction, or official precautionary margins (Ihtiyat); users should follow their local mosque or recognized religious authority.
+- Calculated Hijri dates may differ by +/-1 day from local crescent moon (Hilal) sightings for Ramadan, Eid, and Arafah.
+- Miqatak provides informational timings and verified textual tools only and does not issue binding religious rulings (fatwas).
 
 ## Primary Routes
-- [Prayer Times](https://miqatak.vercel.app/): Live prayer schedule, active location clock, and next-prayer tracking.
-- [Islamic Calendar](https://miqatak.vercel.app/calendar): Hijri and Gregorian date alignment.
-- [Al-Quran](https://miqatak.vercel.app/quran): Quran reading module.
-- [Qibla Compass](https://miqatak.vercel.app/tools/qibla): Exact degree bearing to Makkah.
-- [Digital Tasbih & Adhkar](https://miqatak.vercel.app/tools/tasbih): Daily remembrance counter.
-- [Sunnah & Midnight Times](https://miqatak.vercel.app/tools/sunnah): Middle and last third of the night calculations.
-- [Monthly Timetable](https://miqatak.vercel.app/tools/timetable): Full monthly prayer schedule.
-- [About & Methodology](https://miqatak.vercel.app/about): Astronomical formulas and sources.
-- [Contact & Feedback](https://miqatak.vercel.app/contact): User suggestions and inquiries.
-- [Report Timing Discrepancy](https://miqatak.vercel.app/report-timing): Local calculation discrepancy reporting.
+- [Prayer Times](https://miqatak-prayer-six.vercel.app/): Live prayer schedule, active city clock, countdown, and regional authority settings.
+- [Islamic Calendar](https://miqatak-prayer-six.vercel.app/calendar): Dual Hijri and Gregorian monthly calendar with adjustable Hijri day offset.
+- [Al-Quran](https://miqatak-prayer-six.vercel.app/quran): 114-Surah verified Uthmani reader (`quran-uthmani`) with optional English translation (`en.sahih`), Mushaf Flow mode, and local bookmarks.
+- [Qibla Compass](https://miqatak-prayer-six.vercel.app/tools/qibla): Great-circle bearing to the Sacred Kaaba (21.4225 N, 39.8262 E) with live compass and manual dial fallback.
+- [Digital Tasbih & Adhkar](https://miqatak-prayer-six.vercel.app/tools/tasbih): Daily remembrance counter with cited Prophetic Adhkar checklists and user-created custom Dhikr.
+- [Sunnah & Midnight Times](https://miqatak-prayer-six.vercel.app/tools/sunnah): Maghrib-to-Fajr Islamic midnight, last third of the night, and prohibited prayer windows.
+- [Monthly Timetable](https://miqatak-prayer-six.vercel.app/tools/timetable): Full monthly prayer schedule with clean export/print readability.
+- [About & Methodology](https://miqatak-prayer-six.vercel.app/about): Calculation authority presets, astronomical formulas, verified Quran provenance, and privacy disclosures.
+- [Contact & Feedback](https://miqatak-prayer-six.vercel.app/contact): Validated structured feedback and religious-content review reporting.
+- [Report Timing Discrepancy](https://miqatak-prayer-six.vercel.app/report-timing): Prayer timing comparison form with opt-in, privacy-rounded (~1 km) calculation diagnostics.
