@@ -1,0 +1,341 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme {
+  --font-latin: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: var(--mq-canvas);
+  --color-surface: var(--mq-surface);
+  --color-surface-elevated: var(--mq-surface-elevated);
+  --color-ink-primary: var(--mq-ink-primary);
+  --color-ink-secondary: var(--mq-ink-secondary);
+  --color-ink-muted: var(--mq-ink-muted);
+  --color-border-subtle: var(--mq-border-subtle);
+  --color-accent-emerald: var(--mq-accent-emerald);
+  --color-accent-gold: var(--mq-accent-gold);
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --mq-canvas: #f4f7f5;
+  --mq-surface: #ffffff;
+  --mq-surface-elevated: #f8fbfa;
+  --mq-ink-primary: #0d211f;
+  --mq-ink-secondary: #2e4a47;
+  --mq-ink-muted: #56706d;
+  --mq-border-subtle: rgba(11, 59, 56, 0.14);
+  --mq-accent-emerald: #0f766e;
+  --mq-accent-gold: #b47b21;
+
+  --mq-nav-top-bg: linear-gradient(
+    90deg,
+    #092e2c 0%,
+    #0d4440 50%,
+    #093532 100%
+  );
+  --mq-nav-sub-bg: #072624;
+  --mq-strip-bg: linear-gradient(180deg, #dce9e5 0%, #e7f0ed 52%, #f1f6f4 100%);
+  --mq-glass-bg: rgba(255, 255, 255, 0.72);
+  --mq-glass-bg-hover: rgba(255, 255, 255, 0.88);
+  --mq-glass-bg-active: rgba(255, 255, 255, 0.94);
+  --mq-glass-border: rgba(255, 255, 255, 0.86);
+  --mq-glass-ring-outer: rgba(11, 59, 56, 0.12);
+  --mq-glass-active-border: #0f766e;
+  --mq-glass-shadow: 0 6px 20px -6px rgba(9, 46, 44, 0.14);
+  --mq-overlay-shadow: 0 12px 32px -8px rgba(9, 46, 44, 0.24);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --mq-canvas: #060b11;
+  --mq-surface: #0b131e;
+  --mq-surface-elevated: #101c2b;
+  --mq-ink-primary: #f1f5f9;
+  --mq-ink-secondary: #cbd5e1;
+  --mq-ink-muted: #8fa3b8;
+  --mq-border-subtle: rgba(148, 163, 184, 0.16);
+  --mq-accent-emerald: #2dd4bf;
+  --mq-accent-gold: #e5b869;
+
+  --mq-nav-top-bg: linear-gradient(
+    90deg,
+    #050a10 0%,
+    #09131e 50%,
+    #060c14 100%
+  );
+  --mq-nav-sub-bg: #08101a;
+  --mq-strip-bg: linear-gradient(180deg, #0b1523 0%, #09111d 60%, #060b11 100%);
+  --mq-glass-bg: rgba(16, 28, 44, 0.58);
+  --mq-glass-bg-hover: rgba(22, 38, 58, 0.74);
+  --mq-glass-bg-active: rgba(18, 36, 52, 0.86);
+  --mq-glass-border: rgba(255, 255, 255, 0.11);
+  --mq-glass-ring-outer: rgba(255, 255, 255, 0.04);
+  --mq-glass-active-border: #2dd4bf;
+  --mq-glass-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.65);
+  --mq-overlay-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.75);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-latin);
+    background-color: var(--mq-canvas);
+    color: var(--mq-ink-primary);
+    scrollbar-gutter: stable;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  html[lang="ar"] {
+    font-family: var(--font-arabic);
+  }
+
+  html[data-scroll-locked="true"],
+  html[data-scroll-locked="true"] body {
+    overflow: hidden;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--mq-canvas);
+    color: var(--mq-ink-primary);
+    overflow-x: clip;
+  }
+}
+
+.mq-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.mq-glass-card {
+  background: var(--mq-glass-bg);
+  border: 1px solid var(--mq-glass-border);
+  box-shadow:
+    0 0 0 1px var(--mq-glass-ring-outer),
+    var(--mq-glass-shadow);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.mq-glass-card:hover {
+  background: var(--mq-glass-bg-hover);
+}
+
+.mq-glass-card[data-active="true"] {
+  background: var(--mq-glass-bg-active);
+  border-color: var(--mq-glass-active-border);
+  box-shadow:
+    0 0 0 1px var(--mq-glass-active-border),
+    var(--mq-glass-shadow);
+}
+
+@media (max-width: 768px) and (hover: none) {
+  .mq-glass-card {
+    backdrop-filter: blur(8px) saturate(125%);
+    -webkit-backdrop-filter: blur(8px) saturate(125%);
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .mq-glass-card {
+    background: var(--mq-surface);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .mq-glass-card {
+    background: var(--mq-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* ============================================================================
+   GPU Compositor-Only Overlays (NavigationDrawer & QuickSettingsModal)
+   ============================================================================ */
+
+.mq-overlay-root {
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s linear 150ms;
+}
+
+.mq-overlay-root[data-open="true"] {
+  pointer-events: auto;
+  visibility: visible;
+  transition: visibility 0s linear 0s;
+}
+
+.mq-overlay-scrim {
+  opacity: 0;
+  transition: opacity 140ms ease-in;
+}
+
+.mq-overlay-root[data-open="true"] .mq-overlay-scrim {
+  opacity: 1;
+  transition: opacity 180ms ease-out;
+}
+
+.mq-drawer-panel {
+  contain: layout style paint;
+  overscroll-behavior: contain;
+  box-shadow: var(--mq-overlay-shadow);
+  transform: translate3d(-100%, 0, 0);
+  transition: transform 140ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+[dir="rtl"] .mq-drawer-panel {
+  transform: translate3d(100%, 0, 0);
+}
+
+.mq-overlay-root[data-open="true"] .mq-drawer-panel,
+[dir="rtl"] .mq-overlay-root[data-open="true"] .mq-drawer-panel {
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mq-modal-panel {
+  contain: layout style paint;
+  overscroll-behavior: contain;
+  box-shadow: var(--mq-overlay-shadow);
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.97);
+  transition:
+    transform 140ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 140ms ease-in;
+}
+
+.mq-overlay-root[data-open="true"] .mq-modal-panel {
+  will-change: transform, opacity;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mq-overlay-root,
+  .mq-overlay-scrim,
+  .mq-drawer-panel,
+  .mq-modal-panel {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+/* ============================================================================
+   Print / Save PDF Stylesheet (Monthly Timetable)
+   ============================================================================ */
+
+.mq-print-only {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+
+  header,
+  footer,
+  .mq-no-print,
+  .mq-overlay-root {
+    display: none !important;
+  }
+
+  main {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .mq-print-only {
+    display: block !important;
+  }
+
+  .mq-print-table-shell {
+    display: block !important;
+    border: none !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .mq-print-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 10.5px !important;
+    color: #0f172a !important;
+  }
+
+  .mq-print-table thead {
+    display: table-header-group !important;
+  }
+
+  .mq-print-table th,
+  .mq-print-table td {
+    border: 1px solid #cbd5e1 !important;
+    padding: 4px 6px !important;
+    background: transparent !important;
+    color: #0f172a !important;
+  }
+
+  .mq-print-table th {
+    background: #f1f5f9 !important;
+    font-weight: 700 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .mq-print-table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .mq-print-row-friday td {
+    background: #f0fdfa !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .mq-print-row-today td {
+    background: #fef9c3 !important;
+    font-weight: 700 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+/* WCAG AAA contrast-verified primary accent button (7.6:1 Light / 10.8:1 Dark) */
+.mq-btn-primary {
+  background-color: #0b5d56;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .mq-btn-primary {
+  background-color: #2dd4bf;
+  color: #042220;
+}
+
+.font-quran {
+  font-family: 'Amiri', 'Scheherazade New', 'Traditional Arabic', serif;
+  font-feature-settings: 'liga' 1, 'calt' 1, 'mark' 1, 'mkmk' 1;
+  text-rendering: optimizeLegibility;
+}

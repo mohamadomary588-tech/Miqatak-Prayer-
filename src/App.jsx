@@ -1,122 +1,77 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { Component } from 'react';
+import { BrowserRouter } from 'react-router';
+import { LazyMotion, MotionConfig } from 'motion/react';
+import { AppRouter } from '@routing/AppRouter.jsx';
 
-function App() {
-  const [count, setCount] = useState(0)
+const loadMotionFeatures = () =>
+  import('@tools/motion/loadMotionFeatures.js').then((mod) => mod.default);
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+class AppErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      const isArabic =
+        typeof document !== 'undefined' &&
+        document.documentElement.lang === 'ar';
+
+      return (
+        <div
+          dir={isArabic ? 'rtl' : 'ltr'}
+          lang={isArabic ? 'ar' : 'en'}
+          className="flex min-h-dvh items-center justify-center bg-canvas p-6 text-center text-ink-primary"
         >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          <div className="w-full max-w-md space-y-4 rounded-3xl border border-border-subtle bg-surface p-6 shadow-xl">
+            <h1 className="text-lg font-bold text-ink-primary">
+              {isArabic ? 'ميقاتك' : 'Miqatak | ميقاتك'}
+            </h1>
+            <p className="text-sm leading-relaxed text-ink-muted">
+              {isArabic
+                ? 'حدث خطأ غير متوقع أثناء عرض الواجهة أو تحميل تحديث جديد. أعد تحميل الصفحة للمتابعة بأمان.'
+                : 'Something went wrong while rendering the interface or loading a fresh update. Reload to recover cleanly.'}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="touch-manipulation min-h-11 rounded-2xl bg-accent-emerald px-5 py-2.5 text-xs font-bold text-white transition-opacity hover:opacity-90"
+              >
+                {isArabic ? 'إعادة التحميل' : 'Reload Page'}
+              </button>
+              <button
+                type="button"
+                onClick={() => window.location.assign('/')}
+                className="touch-manipulation min-h-11 rounded-2xl border border-border-subtle bg-surface-elevated px-4 py-2.5 text-xs font-semibold text-ink-primary transition-colors hover:border-accent-emerald/50"
+              >
+                {isArabic ? 'العودة لمواقيت الصلاة' : 'Prayer Times Home'}
+              </button>
+            </div>
+          </div>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      );
+    }
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    return this.props.children;
+  }
 }
 
-export default App
+export default function App() {
+  return (
+    <AppErrorBoundary>
+      <LazyMotion features={loadMotionFeatures} strict>
+        <MotionConfig reducedMotion="user">
+          <BrowserRouter>
+            <AppRouter />
+          </BrowserRouter>
+        </MotionConfig>
+      </LazyMotion>
+    </AppErrorBoundary>
+  );
+}
