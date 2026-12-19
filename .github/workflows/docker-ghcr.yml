@@ -9,7 +9,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: docker-ghcr-\${{ github.ref }}
+  group: docker-ghcr-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -32,14 +32,14 @@ jobs:
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
-          username: \${{ github.actor }}
-          password: \${{ secrets.GITHUB_TOKEN }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Extract Docker metadata (tags & OCI labels)
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/\${{ github.repository_owner }}/miqatak-prayer
+          images: ghcr.io/${{ github.repository_owner }}/miqatak-prayer
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.url=https://miqatak-prayer.vercel.app
@@ -55,7 +55,7 @@ jobs:
           context: .
           file: ./Dockerfile
           push: true
-          tags: \${{ steps.meta.outputs.tags }}
-          labels: \${{ steps.meta.outputs.labels }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
