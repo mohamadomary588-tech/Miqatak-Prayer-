@@ -577,5 +577,286 @@
         "DEFAULT": "An unexpected issue prevented loading the verified Quran text."
       }
     }
+  },
+    "supportCommon": {
+    "quickNav": {
+      "contact": "Contact & Feedback",
+      "reportTiming": "Report Timing Issue",
+      "about": "About & Methodology"
+    },
+    "optionalTag": "Optional",
+    "errorSummaryTitle": "Please review the highlighted fields before continuing.",
+    "actions": {
+      "prepareReport": "Validate & Prepare Report",
+      "openEmail": "Open in Email App",
+      "copyReport": "Copy Structured Report",
+      "copied": "Report Copied",
+      "copyFailed": "Clipboard unavailable — copy manually below",
+      "resetForm": "Clear Form"
+    },
+    "delivery": {
+      "readyTitle": "Your structured report is ready",
+      "readyWithEmail": "Open it directly in your email app or copy the full formatted report below.",
+      "readyCopyOnly": "Direct email launch is not configured in this environment. Copy the complete structured report below to send through your preferred channel.",
+      "truncatedWarning": "Your report is long, so the email-app link uses a shortened preview. Copy the full report below and paste it into your email so nothing is lost.",
+      "previewLabel": "Generated Report Preview",
+      "honestNotice": "Nothing is sent silently in the background. You review the exact text before emailing or copying."
+    },
+    "diagnostics": {
+      "toggleLabel": "Include privacy-safe calculation snapshot",
+      "toggleDesc": "Attaches active city name, timezone, coordinates rounded to ~1 km, calculation method, Madhab, and Hijri offset so we can reproduce the exact schedule.",
+      "previewTitle": "Technical Snapshot Preview",
+      "showDetails": "Show snapshot",
+      "hideDetails": "Hide snapshot",
+      "copySnapshot": "Copy Snapshot",
+      "privacyBadge": "Rounded ~1 km · Opt-in",
+      "fields": {
+        "location": "Location",
+        "timezone": "Timezone",
+        "coords": "Approx. Coordinates",
+        "method": "Calculation Method",
+        "madhab": "Asr Madhab",
+        "highLat": "High-Latitude Rule",
+        "hijriOffset": "Hijri Offset",
+        "date": "Date"
+      }
+    },
+    "errors": {
+      "invalidTopic": "Please select a valid feedback category.",
+      "nameTooLong": "Name must be 80 characters or fewer.",
+      "emailTooLong": "Email address must be 120 characters or fewer.",
+      "invalidEmail": "Please enter a valid email address or leave this field blank.",
+      "subjectTooShort": "Subject must be at least 4 characters.",
+      "subjectTooLong": "Subject must be 120 characters or fewer.",
+      "messageTooShort": "Please write at least 15 characters so we can understand your request.",
+      "messageTooLong": "Message must be 2,000 characters or fewer.",
+      "invalidPrayer": "Please choose the affected prayer.",
+      "cityTooShort": "Please enter a city or area name (at least 2 characters).",
+      "cityTooLong": "City name must be 120 characters or fewer.",
+      "invalidDate": "Please select a valid date (YYYY-MM-DD).",
+      "invalidTime": "Please enter a valid 24-hour time (HH:MM).",
+      "invalidSource": "Please choose a reference source type.",
+      "sourceTooShort": "Please describe the mosque, ministry, or calendar reference (at least 3 characters).",
+      "sourceTooLong": "Reference details must be 200 characters or fewer.",
+      "notesTooLong": "Additional notes must be 1,200 characters or fewer."
+    }
+  },
+  "contactPage": {
+    "eyebrow": "Community & Support",
+    "title": "Contact & Feedback",
+    "subtitle": "Share suggestions, report a technical issue, or flag a religious-content verification question.",
+    "formTitle": "Compose a Message",
+    "formSubtitle": "Fields are validated locally and formatted into a clean, readable report.",
+    "topicsLabel": "Topic Category",
+    "topics": {
+      "general": "General Feedback",
+      "bug": "Technical Bug",
+      "feature": "Feature Idea",
+      "religiousReview": "Religious Content Review"
+    },
+    "fields": {
+      "nameLabel": "Your Name",
+      "namePlaceholder": "e.g., Ahmad",
+      "emailLabel": "Reply Email",
+      "emailPlaceholder": "name@example.com",
+      "subjectLabel": "Subject",
+      "subjectPlaceholder": "Short summary of your message",
+      "messageLabel": "Message",
+      "messagePlaceholder": "Describe your suggestion, issue, or question in clear detail..."
+    },
+    "sidebar": {
+      "timingCardTitle": "Noticing a prayer-time difference?",
+      "timingCardDesc": "Use our dedicated Timing Discrepancy form so your city, method, Madhab, and minute difference are captured cleanly.",
+      "timingCardCta": "Open Timing Report",
+      "integrityCardTitle": "Religious Content Verification",
+      "integrityCardDesc": "If you spot a diacritic, translation, or Hadith reference concern, select 'Religious Content Review' and include the exact Surah/Ayah or Adhkar category.",
+      "guidelinesTitle": "Helpful Details to Include",
+      "guidelines": {
+        "one": "Device type and browser (e.g., iPhone Safari, Android Chrome, Desktop).",
+        "two": "Active interface language (English or Arabic) and theme (Light or Dark).",
+        "three": "Exact steps to reproduce a technical bug or the exact text reference for a content review."
+      }
+    }
+  },
+  "discrepancyPage": {
+    "eyebrow": "Astronomical Quality Control",
+    "title": "Report Timing Discrepancy",
+    "subtitle": "Help keep Miqatak aligned with local authorities by comparing our calculated time against your mosque or official timetable.",
+    "formTitle": "Timing Comparison Details",
+    "formSubtitle": "Your active city and today's computed time are pre-filled automatically—adjust any field before preparing the report.",
+    "syncFromActiveCity": "Refill from active city",
+    "prayersLabel": "Affected Prayer",
+    "prayers": {
+      "fajr": "Fajr",
+      "sunrise": "Sunrise",
+      "dhuhr": "Dhuhr",
+      "asr": "Asr",
+      "maghrib": "Maghrib",
+      "isha": "Isha"
+    },
+    "fields": {
+      "cityLabel": "City / Area",
+      "cityPlaceholder": "e.g., Damascus, Syria",
+      "dateLabel": "Observation Date",
+      "miqatakTimeLabel": "Miqatak Time (24h)",
+      "observedTimeLabel": "Local / Official Time (24h)",
+      "sourceTypeLabel": "Reference Source",
+      "sourceDetailsLabel": "Mosque or Authority Name",
+      "sourceDetailsPlaceholder": "e.g., Ministry of Awqaf timetable or local mosque name",
+      "notesLabel": "Additional Notes",
+      "notesPlaceholder": "Does this difference occur every day, only during summer/winter, or for a specific elevation?"
+    },
+    "sources": {
+      "localMosque": "Local Mosque Adhan",
+      "nationalAuthority": "National Authority / Ministry",
+      "officialCalendar": "Printed Official Calendar",
+      "other": "Other Reference"
+    },
+    "diff": {
+      "label": "Calculated Difference",
+      "exact": "0 min (exact match)",
+      "laterSuffix": "min later than Miqatak",
+      "earlierSuffix": "min earlier than Miqatak",
+      "incomplete": "Enter both times to compute the minute delta"
+    },
+    "precheck": {
+      "title": "Quick Checks Before Reporting",
+      "intro": "Most 1–5 minute differences come from regional settings you can switch immediately in Settings:",
+      "tipMethod": "Calculation Method: Verify your regional authority (e.g., Umm al-Qura, MWL, Egyptian, Karachi, ISNA) matches your local ministry.",
+      "tipMadhab": "Asr School (Madhab): Hanafi Asr (2× shadow length) starts significantly later than Shafi'i, Maliki, and Hanbali (1× shadow).",
+      "tipMosque": "Local Safety Margins: Many mosques add a 1–3 minute precautionary margin (Ihtiyat) to sunrise, Fajr, or Maghrib for elevation and horizon clarity.",
+      "methodologyLink": "Read full calculation methodology"
+    }
+  },
+  "aboutPage": {
+    "eyebrow": "Transparency & Sources",
+    "title": "About & Methodology",
+    "subtitle": "How Miqatak calculates prayer times, Qibla bearing, Hijri dates, Sunnah night windows, and verifies sacred text—with complete transparency.",
+    "pillars": {
+      "precisionTitle": "Astronomical Precision",
+      "precisionDesc": "Computed directly on-device via the open-source Adhan astronomical engine using solar depression angles and IANA timezones.",
+      "integrityTitle": "Religious Textual Integrity",
+      "integrityDesc": "Zero fabricated verses or rulings. Quranic text is loaded exclusively from verified Uthmani and Saheeh International editions.",
+      "privacyTitle": "Privacy-First Local State",
+      "privacyDesc": "Your cities, Tasbih counts, and Quran bookmarks remain on your device with zero tracking cookies or behavioral analytics.",
+      "bilingualTitle": "First-Class Bilingual RTL",
+      "bilingualDesc": "Engineered from day one for native Arabic RTL and English LTR layouts, responsive down to narrow mobile viewports."
+    },
+    "sections": {
+      "prayer": {
+        "title": "Prayer Time Astronomical Engine",
+        "intro": "Miqatak computes daily prayer times locally from your selected city's latitude, longitude, date, and IANA timezone using established astronomical solar-angle conventions.",
+        "madhabTitle": "Asr Juristic Schools & High Latitudes",
+        "madhabDesc": "Standard Asr (Shafi'i, Maliki, and Hanbali) begins when an object's shadow equals its length plus its noon shadow (1×), while Hanafi Asr begins at twice its length (2×). For latitudes above 48°, users may select Middle of the Night, Seventh of the Night, or Twilight Angle rules.",
+        "varianceNotice": "Calculated astronomical times can differ by 1–5 minutes from a local mosque due to elevation, atmospheric refraction, or official precautionary margins (Ihtiyat). When praying locally, always follow your local mosque or recognized religious authority.",
+        "tableCaption": "Supported Calculation Authority Presets",
+        "columns": {
+          "authority": "Calculation Authority",
+          "fajrAngle": "Fajr Angle",
+          "ishaRule": "Isha Angle / Interval",
+          "region": "Common Regions"
+        },
+        "rows": {
+          "mwl": {
+            "name": "Muslim World League (MWL)",
+            "fajr": "18.0°",
+            "isha": "17.0°",
+            "region": "Europe, Far East, parts of Levant"
+          },
+          "ummAlQura": {
+            "name": "Umm al-Qura University, Makkah",
+            "fajr": "18.5°",
+            "isha": "90 min after Maghrib",
+            "region": "Saudi Arabia & Arabian Peninsula"
+          },
+          "egyptian": {
+            "name": "Egyptian General Authority of Survey",
+            "fajr": "19.5°",
+            "isha": "17.5°",
+            "region": "Egypt, Syria, Lebanon, parts of Africa"
+          },
+          "karachi": {
+            "name": "University of Islamic Sciences, Karachi",
+            "fajr": "18.0°",
+            "isha": "18.0°",
+            "region": "Pakistan, India, Bangladesh, Afghanistan"
+          },
+          "isna": {
+            "name": "Islamic Society of North America (ISNA)",
+            "fajr": "15.0°",
+            "isha": "15.0°",
+            "region": "United States & Canada"
+          },
+          "dubai": {
+            "name": "Dubai (IACAD)",
+            "fajr": "18.2°",
+            "isha": "18.2°",
+            "region": "United Arab Emirates"
+          },
+          "kuwait": {
+            "name": "Kuwait",
+            "fajr": "18.0°",
+            "isha": "17.5°",
+            "region": "Kuwait"
+          },
+          "qatar": {
+            "name": "Qatar",
+            "fajr": "18.0°",
+            "isha": "90 min after Maghrib",
+            "region": "Qatar"
+          },
+          "singapore": {
+            "name": "MUIS (Singapore)",
+            "fajr": "20.0°",
+            "isha": "18.0°",
+            "region": "Singapore, Malaysia, Brunei"
+          },
+          "turkey": {
+            "name": "Diyanet (Turkey)",
+            "fajr": "18.0°",
+            "isha": "17.0°",
+            "region": "Turkey & Turkic regions"
+          }
+        }
+      },
+      "qibla": {
+        "title": "Qibla Great-Circle Bearing",
+        "desc": "Qibla direction is computed along the shortest spherical great-circle path from your selected city coordinates to the Sacred Kaaba in Makkah.",
+        "kaabaCoordsLabel": "Reference Kaaba Coordinates: 21.4225° N, 39.8262° E",
+        "sensorNote": "Mobile compass sensors measure magnetic north and can be deflected by indoor steel, magnets, or phone cases. Always calibrate in a figure-8 motion away from metal or use the manual true-north dial."
+      },
+      "hijri": {
+        "title": "Hijri Calendar & Moon Sighting",
+        "desc": "The calendar displays dual Hijri and Gregorian dates computed via standardized tabular/astronomical calendar rules, paired with a user-adjustable day offset in Settings.",
+        "hilalNotice": "Calculated Hijri dates can differ by ±1 day from official local crescent moon (Hilal) sightings. For Ramadan, Eid al-Fitr, Eid al-Adha, and Arafah, always follow your local moon-sighting announcement."
+      },
+      "sunnah": {
+        "title": "Sunnah Night & Prohibited Prayer Windows",
+        "desc": "The Islamic night spans strictly from Maghrib to the next Fajr. Islamic Midnight marks the exact midpoint, and the Last Third marks the final third of that interval. Prohibited windows highlight sunrise, solar zenith (Istiwa), and sunset.",
+        "scholarlyNote": "Scholarly schools differ regarding voluntary prayers tied to a specific cause (dhawat al-asbab, such as Tahiyyat al-Masjid) and making up missed obligatory prayers during disliked/prohibited times. Miqatak provides informational timings only and does not issue binding religious rulings; consult a qualified scholar for personal Fiqh questions."
+      },
+      "quran": {
+        "title": "Al-Quran Reader & Devotional Sources",
+        "desc": "The Al-Quran module fetches verified Uthmani script (quran-uthmani) and Saheeh International English translation (en.sahih) directly from AlQuran Cloud with runtime schema and verse-alignment validation.",
+        "translationNotice": "The Arabic Uthmani text is the Noble Quran; English text is presented strictly as a translation of meanings and kept visually distinct.",
+        "adhkarNote": "Built-in Adhkar checklists cite established Prophetic narrations, while Custom Dhikr entries are clearly labeled as personal user-created items."
+      },
+      "privacy": {
+        "title": "Privacy & Data Transparency",
+        "intro": "Miqatak is built as a lightweight client-side web application designed to minimize external data transmission.",
+        "localTitle": "Stored Strictly on Your Device",
+        "localDesc": "Saved cities, theme, language, calculation settings, Tasbih progress, custom Dhikr, and Quran bookmarks are stored exclusively in your browser's localStorage and are never uploaded to a Miqatak server.",
+        "networkTitle": "Read-Only External Requests",
+        "networkDesc": "External HTTPS calls are strictly limited by Content Security Policy to Open-Meteo Geocoding (city search), BigDataCloud (optional reverse-lookup only when you explicitly click GPS), and AlQuran Cloud (verified Quran text).",
+        "zeroTrackingNote": "Miqatak does not use advertising trackers, third-party analytics cookies, or background GPS polling."
+      }
+    },
+    "cta": {
+      "title": "Spotted a Timing Difference or Have Feedback?",
+      "desc": "Help improve Miqatak for Muslims in your city by reporting a timetable discrepancy or sharing suggestions.",
+      "reportBtn": "Report Timing Discrepancy",
+      "contactBtn": "Contact & Feedback"
+    }
   }
+
 }

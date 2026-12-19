@@ -2,18 +2,29 @@ import { Suspense, lazy } from "react";
 import { Route, Routes } from "react-router";
 import { AppShell } from "./layouts/AppShell.jsx";
 
+const PrayerTimesPage = lazy(() =>
+  import("./pages/PrayerTimesPage.jsx").then((mod) => ({
+    default: mod.PrayerTimesPage,
+  })),
+);
 
-
-
-
+const IslamicCalendarPage = lazy(() =>
+  import("./pages/IslamicCalendarPage.jsx").then((mod) => ({
+    default: mod.IslamicCalendarPage,
+  })),
+);
 
 const QuranReaderPage = lazy(() =>
-  import('./pages/QuranReaderPage.jsx').then((mod) => ({
+  import("./pages/QuranReaderPage.jsx").then((mod) => ({
     default: mod.QuranReaderPage,
   })),
 );
 
-
+const QiblaCompassPage = lazy(() =>
+  import("./pages/QiblaCompassPage.jsx").then((mod) => ({
+    default: mod.QiblaCompassPage,
+  })),
+);
 
 const TasbihAdhkarPage = lazy(() =>
   import("./pages/TasbihAdhkarPage.jsx").then((mod) => ({
@@ -27,34 +38,30 @@ const SunnahTimesPage = lazy(() =>
   })),
 );
 
-const QiblaCompassPage = lazy(() =>
-  import("./pages/QiblaCompassPage.jsx").then((mod) => ({
-    default: mod.QiblaCompassPage,
-  })),
-);
-
 const MonthlyTimetablePage = lazy(() =>
   import("./pages/MonthlyTimetablePage.jsx").then((mod) => ({
     default: mod.MonthlyTimetablePage,
   })),
 );
 
-const IslamicCalendarPage = lazy(() =>
-  import("./pages/IslamicCalendarPage.jsx").then((mod) => ({
-    default: mod.IslamicCalendarPage,
+const ContactFeedbackPage = lazy(() =>
+  import("./pages/ContactFeedbackPage.jsx").then((mod) => ({
+    default: mod.ContactFeedbackPage,
   })),
 );
 
-const PrayerTimesPage = lazy(() =>
-  import("./pages/PrayerTimesPage.jsx").then((mod) => ({
-    default: mod.PrayerTimesPage,
+const ReportDiscrepancyPage = lazy(() =>
+  import("./pages/ReportDiscrepancyPage.jsx").then((mod) => ({
+    default: mod.ReportDiscrepancyPage,
   })),
 );
-const ShellPreviewPage = lazy(() =>
-  import("./pages/ShellPreviewPage.jsx").then((mod) => ({
-    default: mod.ShellPreviewPage,
+
+const AboutMethodologyPage = lazy(() =>
+  import("./pages/AboutMethodologyPage.jsx").then((mod) => ({
+    default: mod.AboutMethodologyPage,
   })),
 );
+
 const NotFoundPage = lazy(() =>
   import("./pages/NotFoundPage.jsx").then((mod) => ({
     default: mod.NotFoundPage,
@@ -98,6 +105,7 @@ export function AppRouter() {
             </LazyRoute>
           }
         />
+
         <Route
           path="calendar"
           element={
@@ -107,7 +115,7 @@ export function AppRouter() {
           }
         />
 
-            <Route
+        <Route
           path="quran"
           element={
             <LazyRoute>
@@ -156,26 +164,29 @@ export function AppRouter() {
           path="contact"
           element={
             <LazyRoute>
-              <ShellPreviewPage titleKey="nav.talk.contact" />
+              <ContactFeedbackPage />
             </LazyRoute>
           }
         />
+
         <Route
           path="report-timing"
           element={
             <LazyRoute>
-              <ShellPreviewPage titleKey="nav.talk.report" />
+              <ReportDiscrepancyPage />
             </LazyRoute>
           }
         />
+
         <Route
           path="about"
           element={
             <LazyRoute>
-              <ShellPreviewPage titleKey="nav.talk.about" />
+              <AboutMethodologyPage />
             </LazyRoute>
           }
         />
+
         <Route
           path="*"
           element={
