@@ -1,5 +1,4 @@
-import { z } from 'zod';
-
+import * as z from "zod";
 export const QURAN_API_BASE = 'https://api.alquran.cloud/v1';
 export const QURAN_ARABIC_EDITION = 'quran-uthmani';
 export const QURAN_ENGLISH_EDITION = 'en.sahih';

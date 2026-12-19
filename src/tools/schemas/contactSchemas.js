@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod";
 
 export const FEEDBACK_TOPICS = ["general", "bug", "feature", "religiousReview"];
 

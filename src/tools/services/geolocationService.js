@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from "zod";
 import { getDefaultMethodForCountry } from '../prayer/countryMethodMap.js';
 import { isValidTimeZone } from './geocodingService.js';
 

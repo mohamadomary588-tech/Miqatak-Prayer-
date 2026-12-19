@@ -1,3 +1,10 @@
+
+globalThis.__zod_globalConfig = {
+  ...globalThis.__zod_globalConfig,
+  jitless: true,
+};
+
+
 (() => {
   try {
     const raw = window.localStorage.getItem('miqatak:preferences');
