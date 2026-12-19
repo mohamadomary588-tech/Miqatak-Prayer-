@@ -70,6 +70,8 @@ const dualEditionResponseSchema = z.object({
 
 let surahIndexCache = null;
 const surahDetailCache = new Map();
+let inFlightIndexPromise = null;
+const inFlightSurahPromises = new Map();
 
 export class QuranServiceError extends Error {
   constructor(code, message) {
@@ -82,6 +84,8 @@ export class QuranServiceError extends Error {
 export function clearQuranServiceCache() {
   surahIndexCache = null;
   surahDetailCache.clear();
+  inFlightIndexPromise = null;
+  inFlightSurahPromises.clear();
 }
 
 export function normalizeSurahNumber(value) {
@@ -136,7 +140,6 @@ export function extractLeadingBismillah(surahNumber, ayahNumberInSurah, rawArabi
 function getCachedSurah(surahNumber) {
   if (!surahDetailCache.has(surahNumber)) return null;
   const cached = surahDetailCache.get(surahNumber);
-  // Refresh LRU recency
   surahDetailCache.delete(surahNumber);
   surahDetailCache.set(surahNumber, cached);
   return cached;
@@ -154,7 +157,37 @@ function setCachedSurah(surahNumber, payload) {
   surahDetailCache.set(surahNumber, payload);
 }
 
-async function fetchJsonWithTimeout(url, { signal, timeoutMs = QURAN_REQUEST_TIMEOUT_MS, fetchImpl = fetch } = {}) {
+function raceWithAbortSignal(promise, signal) {
+  if (!signal) return promise;
+  if (signal.aborted) {
+    return Promise.reject(
+      new QuranServiceError('ABORTED', 'Request was aborted.'),
+    );
+  }
+
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      reject(new QuranServiceError('ABORTED', 'Request was aborted.'));
+    };
+    signal.addEventListener('abort', onAbort, { once: true });
+
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(value);
+      },
+      (err) => {
+        signal.removeEventListener('abort', onAbort);
+        reject(err);
+      },
+    );
+  });
+}
+
+async function fetchJsonWithTimeout(
+  url,
+  { signal, timeoutMs = QURAN_REQUEST_TIMEOUT_MS, fetchImpl = fetch } = {},
+) {
   if (signal?.aborted) {
     throw new QuranServiceError('ABORTED', 'Request was aborted.');
   }
@@ -178,13 +211,19 @@ async function fetchJsonWithTimeout(url, { signal, timeoutMs = QURAN_REQUEST_TIM
     });
 
     if (!response.ok) {
-      throw new QuranServiceError('HTTP_ERROR', `Quran API returned HTTP ${response.status}.`);
+      throw new QuranServiceError(
+        'HTTP_ERROR',
+        `Quran API returned HTTP ${response.status}.`,
+      );
     }
 
     try {
       return await response.json();
     } catch {
-      throw new QuranServiceError('INVALID_JSON', 'Quran API returned malformed JSON.');
+      throw new QuranServiceError(
+        'INVALID_JSON',
+        'Quran API returned malformed JSON.',
+      );
     }
   } catch (err) {
     if (err instanceof QuranServiceError) throw err;
@@ -201,31 +240,66 @@ async function fetchJsonWithTimeout(url, { signal, timeoutMs = QURAN_REQUEST_TIM
   }
 }
 
-export async function fetchSurahIndex({ signal, fetchImpl = fetch, timeoutMs = QURAN_REQUEST_TIMEOUT_MS } = {}) {
+export async function fetchSurahIndex({
+  signal,
+  fetchImpl = fetch,
+  timeoutMs = QURAN_REQUEST_TIMEOUT_MS,
+} = {}) {
   if (surahIndexCache) {
     return surahIndexCache;
   }
 
-  const json = await fetchJsonWithTimeout(`${QURAN_API_BASE}/surah`, {
-    signal,
-    fetchImpl,
-    timeoutMs,
-  });
-
-  const parsed = surahIndexResponseSchema.safeParse(json);
-  if (!parsed.success) {
-    throw new QuranServiceError('INVALID_PAYLOAD', 'Surah directory failed schema validation.');
+  if (signal?.aborted) {
+    throw new QuranServiceError('ABORTED', 'Request was aborted.');
   }
 
-  const sorted = [...parsed.data.data].sort((a, b) => a.number - b.number);
-  for (let i = 0; i < sorted.length; i += 1) {
-    if (sorted[i].number !== i + 1) {
-      throw new QuranServiceError('INVALID_PAYLOAD', 'Surah directory numbering is incomplete.');
+  const useSharedInFlight = fetchImpl === fetch;
+  if (useSharedInFlight && inFlightIndexPromise) {
+    return raceWithAbortSignal(inFlightIndexPromise, signal);
+  }
+
+  const requestPromise = (async () => {
+    const json = await fetchJsonWithTimeout(`${QURAN_API_BASE}/surah`, {
+      signal: useSharedInFlight ? undefined : signal,
+      fetchImpl,
+      timeoutMs,
+    });
+
+    const parsed = surahIndexResponseSchema.safeParse(json);
+    if (!parsed.success) {
+      throw new QuranServiceError(
+        'INVALID_PAYLOAD',
+        'Surah directory failed schema validation.',
+      );
     }
+
+    const sorted = [...parsed.data.data].sort((a, b) => a.number - b.number);
+    for (let i = 0; i < sorted.length; i += 1) {
+      if (sorted[i].number !== i + 1) {
+        throw new QuranServiceError(
+          'INVALID_PAYLOAD',
+          'Surah directory numbering is incomplete.',
+        );
+      }
+    }
+
+    surahIndexCache = sorted;
+    return sorted;
+  })();
+
+  if (useSharedInFlight) {
+    inFlightIndexPromise = requestPromise;
+    // Prevent unhandled rejection warnings if all callers abort before failure
+    requestPromise.catch(() => {});
+    requestPromise.finally(() => {
+      if (inFlightIndexPromise === requestPromise) {
+        inFlightIndexPromise = null;
+      }
+    });
+    return raceWithAbortSignal(requestPromise, signal);
   }
 
-  surahIndexCache = sorted;
-  return sorted;
+  return requestPromise;
 }
 
 export async function fetchSurahDetail(
@@ -234,7 +308,10 @@ export async function fetchSurahDetail(
 ) {
   const surahNumber = normalizeSurahNumber(surahNumberInput);
   if (surahNumber === null) {
-    throw new QuranServiceError('INVALID_SURAH', 'Surah number must be an integer between 1 and 114.');
+    throw new QuranServiceError(
+      'INVALID_SURAH',
+      'Surah number must be an integer between 1 and 114.',
+    );
   }
 
   const cached = getCachedSurah(surahNumber);
@@ -242,97 +319,143 @@ export async function fetchSurahDetail(
     return cached;
   }
 
-  const url = `${QURAN_API_BASE}/surah/${surahNumber}/editions/${QURAN_ARABIC_EDITION},${QURAN_ENGLISH_EDITION}`;
-  const json = await fetchJsonWithTimeout(url, { signal, fetchImpl, timeoutMs });
-
-  const parsed = dualEditionResponseSchema.safeParse(json);
-  if (!parsed.success) {
-    throw new QuranServiceError('INVALID_PAYLOAD', 'Surah response failed schema validation.');
+  if (signal?.aborted) {
+    throw new QuranServiceError('ABORTED', 'Request was aborted.');
   }
 
-  const [firstEdition, secondEdition] = parsed.data.data;
-  const arabicEdition =
-    firstEdition.edition.identifier === QURAN_ARABIC_EDITION
-      ? firstEdition
-      : secondEdition.edition.identifier === QURAN_ARABIC_EDITION
-        ? secondEdition
-        : null;
-  const englishEdition =
-    firstEdition.edition.identifier === QURAN_ENGLISH_EDITION
-      ? firstEdition
-      : secondEdition.edition.identifier === QURAN_ENGLISH_EDITION
-        ? secondEdition
-        : null;
-
-  if (!arabicEdition || !englishEdition) {
-    throw new QuranServiceError('EDITION_MISMATCH', 'Expected Uthmani Arabic and Sahih English editions.');
+  const useSharedInFlight = fetchImpl === fetch;
+  if (useSharedInFlight && inFlightSurahPromises.has(surahNumber)) {
+    return raceWithAbortSignal(inFlightSurahPromises.get(surahNumber), signal);
   }
 
-  if (
-    arabicEdition.number !== surahNumber ||
-    englishEdition.number !== surahNumber ||
-    arabicEdition.ayahs.length !== arabicEdition.numberOfAyahs ||
-    arabicEdition.ayahs.length !== englishEdition.ayahs.length
-  ) {
-    throw new QuranServiceError('ALIGNMENT_ERROR', 'Arabic and English Ayah counts do not match.');
-  }
-
-  let bismillahBannerText = null;
-  const ayahs = [];
-
-  for (let i = 0; i < arabicEdition.ayahs.length; i += 1) {
-    const ar = arabicEdition.ayahs[i];
-    const en = englishEdition.ayahs[i];
-
-    if (ar.numberInSurah !== i + 1 || en.numberInSurah !== i + 1 || ar.number !== en.number) {
-      throw new QuranServiceError('ALIGNMENT_ERROR', 'Ayah numbering mismatch between editions.');
-    }
-
-    const { extractedBismillah, ayahText } = extractLeadingBismillah(
-      surahNumber,
-      ar.numberInSurah,
-      ar.text,
-    );
-
-    if (i === 0 && extractedBismillah) {
-      bismillahBannerText = extractedBismillah;
-    }
-
-    const hasSajda = Boolean(ar.sajda);
-    const sajdaObligatory =
-      typeof ar.sajda === 'object' && ar.sajda !== null && Boolean(ar.sajda.obligatory);
-
-    ayahs.push({
-      globalNumber: ar.number,
-      numberInSurah: ar.numberInSurah,
-      arabicText: ayahText,
-      englishText: en.text.trim(),
-      juz: ar.juz,
-      page: ar.page,
-      hasSajda,
-      sajdaObligatory,
+  const requestPromise = (async () => {
+    const url = `${QURAN_API_BASE}/surah/${surahNumber}/editions/${QURAN_ARABIC_EDITION},${QURAN_ENGLISH_EDITION}`;
+    const json = await fetchJsonWithTimeout(url, {
+      signal: useSharedInFlight ? undefined : signal,
+      fetchImpl,
+      timeoutMs,
     });
+
+    const parsed = dualEditionResponseSchema.safeParse(json);
+    if (!parsed.success) {
+      throw new QuranServiceError(
+        'INVALID_PAYLOAD',
+        'Surah response failed schema validation.',
+      );
+    }
+
+    const [firstEdition, secondEdition] = parsed.data.data;
+    const arabicEdition =
+      firstEdition.edition.identifier === QURAN_ARABIC_EDITION
+        ? firstEdition
+        : secondEdition.edition.identifier === QURAN_ARABIC_EDITION
+          ? secondEdition
+          : null;
+    const englishEdition =
+      firstEdition.edition.identifier === QURAN_ENGLISH_EDITION
+        ? firstEdition
+        : secondEdition.edition.identifier === QURAN_ENGLISH_EDITION
+          ? secondEdition
+          : null;
+
+    if (!arabicEdition || !englishEdition) {
+      throw new QuranServiceError(
+        'EDITION_MISMATCH',
+        'Expected Uthmani Arabic and Sahih English editions.',
+      );
+    }
+
+    if (
+      arabicEdition.number !== surahNumber ||
+      englishEdition.number !== surahNumber ||
+      arabicEdition.ayahs.length !== arabicEdition.numberOfAyahs ||
+      arabicEdition.ayahs.length !== englishEdition.ayahs.length
+    ) {
+      throw new QuranServiceError(
+        'ALIGNMENT_ERROR',
+        'Arabic and English Ayah counts do not match.',
+      );
+    }
+
+    let bismillahBannerText = null;
+    const ayahs = [];
+
+    for (let i = 0; i < arabicEdition.ayahs.length; i += 1) {
+      const ar = arabicEdition.ayahs[i];
+      const en = englishEdition.ayahs[i];
+
+      if (
+        ar.numberInSurah !== i + 1 ||
+        en.numberInSurah !== i + 1 ||
+        ar.number !== en.number
+      ) {
+        throw new QuranServiceError(
+          'ALIGNMENT_ERROR',
+          'Ayah numbering mismatch between editions.',
+        );
+      }
+
+      const { extractedBismillah, ayahText } = extractLeadingBismillah(
+        surahNumber,
+        ar.numberInSurah,
+        ar.text,
+      );
+
+      if (i === 0 && extractedBismillah) {
+        bismillahBannerText = extractedBismillah;
+      }
+
+      const hasSajda = Boolean(ar.sajda);
+      const sajdaObligatory =
+        typeof ar.sajda === 'object' &&
+        ar.sajda !== null &&
+        Boolean(ar.sajda.obligatory);
+
+      ayahs.push({
+        globalNumber: ar.number,
+        numberInSurah: ar.numberInSurah,
+        arabicText: ayahText,
+        englishText: en.text.trim(),
+        juz: ar.juz,
+        page: ar.page,
+        hasSajda,
+        sajdaObligatory,
+      });
+    }
+
+    const showBismillahBanner = surahNumber !== 1 && surahNumber !== 9;
+    const payload = {
+      number: arabicEdition.number,
+      name: arabicEdition.name,
+      englishName: arabicEdition.englishName,
+      englishNameTranslation: arabicEdition.englishNameTranslation,
+      revelationType: arabicEdition.revelationType,
+      numberOfAyahs: arabicEdition.numberOfAyahs,
+      showBismillahBanner,
+      bismillahText: showBismillahBanner
+        ? bismillahBannerText ?? CANONICAL_UTHMANI_BISMILLAH
+        : null,
+      editions: {
+        arabic: arabicEdition.edition.identifier,
+        english: englishEdition.edition.identifier,
+      },
+      ayahs,
+    };
+
+    setCachedSurah(surahNumber, payload);
+    return payload;
+  })();
+
+  if (useSharedInFlight) {
+    inFlightSurahPromises.set(surahNumber, requestPromise);
+    requestPromise.catch(() => {});
+    requestPromise.finally(() => {
+      if (inFlightSurahPromises.get(surahNumber) === requestPromise) {
+        inFlightSurahPromises.delete(surahNumber);
+      }
+    });
+    return raceWithAbortSignal(requestPromise, signal);
   }
 
-  const showBismillahBanner = surahNumber !== 1 && surahNumber !== 9;
-  const payload = {
-    number: arabicEdition.number,
-    name: arabicEdition.name,
-    englishName: arabicEdition.englishName,
-    englishNameTranslation: arabicEdition.englishNameTranslation,
-    revelationType: arabicEdition.revelationType,
-    numberOfAyahs: arabicEdition.numberOfAyahs,
-    showBismillahBanner,
-    bismillahText: showBismillahBanner
-      ? bismillahBannerText ?? CANONICAL_UTHMANI_BISMILLAH
-      : null,
-    editions: {
-      arabic: arabicEdition.edition.identifier,
-      english: englishEdition.edition.identifier,
-    },
-    ayahs,
-  };
-
-  setCachedSurah(surahNumber, payload);
-  return payload;
+  return requestPromise;
 }

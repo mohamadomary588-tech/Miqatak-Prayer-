@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://miqatak.vercel.app/sitemap.xml
+Sitemap: https://miqatak-prayer-six.vercel.app/sitemap.xml

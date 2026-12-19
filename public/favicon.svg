@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Miqatak">
+  <rect width="64" height="64" rx="16" fill="#0B3B38" />
+  <rect x="3" y="3" width="58" height="58" rx="13" fill="none" stroke="#2DD4BF" stroke-opacity="0.35" stroke-width="2" />
+  <path d="M38.5 16.5A15.5 15.5 0 1 0 47.5 44.2A12.2 12.2 0 1 1 38.5 16.5Z" fill="#2DD4BF" />
+  <path d="M44 19L45.6 22.8L49.5 24.4L45.6 26L44 29.8L42.4 26L38.5 24.4L42.4 22.8Z" fill="#E5B869" />
+</svg>
