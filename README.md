@@ -2,7 +2,7 @@
 
 > Astronomically calculated bilingual (**English LTR / Arabic RTL**) Islamic prayer times, Qibla compass, Hijri calendar, verified Al-Quran reader, and daily devotional tools.
 
-**Live Production:** [miqatak-prayer-six.vercel.app](https://miqatak-prayer-six.vercel.app)
+**Live Production:** [miqatak-prayer-six.vercel.app](https://https://miqatak-prayer.vercel.app/)
 
 ---
 
