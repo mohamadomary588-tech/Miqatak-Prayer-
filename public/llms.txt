@@ -15,13 +15,13 @@
 - Miqatak provides informational timings and verified textual tools only and does not issue binding religious rulings (fatwas).
 
 ## Primary Routes
-- [Prayer Times](https://miqatak-prayer-six.vercel.app/): Live prayer schedule, active city clock, countdown, and regional authority settings.
-- [Islamic Calendar](https://miqatak-prayer-six.vercel.app/calendar): Dual Hijri and Gregorian monthly calendar with adjustable Hijri day offset.
-- [Al-Quran](https://miqatak-prayer-six.vercel.app/quran): 114-Surah verified Uthmani reader (`quran-uthmani`) with optional English translation (`en.sahih`), Mushaf Flow mode, and local bookmarks.
-- [Qibla Compass](https://miqatak-prayer-six.vercel.app/tools/qibla): Great-circle bearing to the Sacred Kaaba (21.4225 N, 39.8262 E) with live compass and manual dial fallback.
-- [Digital Tasbih & Adhkar](https://miqatak-prayer-six.vercel.app/tools/tasbih): Daily remembrance counter with cited Prophetic Adhkar checklists and user-created custom Dhikr.
-- [Sunnah & Midnight Times](https://miqatak-prayer-six.vercel.app/tools/sunnah): Maghrib-to-Fajr Islamic midnight, last third of the night, and prohibited prayer windows.
-- [Monthly Timetable](https://miqatak-prayer-six.vercel.app/tools/timetable): Full monthly prayer schedule with clean export/print readability.
-- [About & Methodology](https://miqatak-prayer-six.vercel.app/about): Calculation authority presets, astronomical formulas, verified Quran provenance, and privacy disclosures.
-- [Contact & Feedback](https://miqatak-prayer-six.vercel.app/contact): Validated structured feedback and religious-content review reporting.
-- [Report Timing Discrepancy](https://miqatak-prayer-six.vercel.app/report-timing): Prayer timing comparison form with opt-in, privacy-rounded (~1 km) calculation diagnostics.
+- [Prayer Times](https://miqatak-prayer.vercel.app/): Live prayer schedule, active city clock, countdown, and regional authority settings.
+- [Islamic Calendar](https://miqatak-prayer.vercel.app/calendar): Dual Hijri and Gregorian monthly calendar with adjustable Hijri day offset.
+- [Al-Quran](https://miqatak-prayer.vercel.app/quran): 114-Surah verified Uthmani reader (`quran-uthmani`) with optional English translation (`en.sahih`), Mushaf Flow mode, and local bookmarks.
+- [Qibla Compass](https://miqatak-prayer.vercel.app/tools/qibla): Great-circle bearing to the Sacred Kaaba (21.4225 N, 39.8262 E) with live compass and manual dial fallback.
+- [Digital Tasbih & Adhkar](https://miqatak-prayer.vercel.app/tools/tasbih): Daily remembrance counter with cited Prophetic Adhkar checklists and user-created custom Dhikr.
+- [Sunnah & Midnight Times](https://miqatak-prayer.vercel.app/tools/sunnah): Maghrib-to-Fajr Islamic midnight, last third of the night, and prohibited prayer windows.
+- [Monthly Timetable](https://miqatak-prayer.vercel.app/tools/timetable): Full monthly prayer schedule with clean export/print readability.
+- [About & Methodology](https://miqatak-prayer.vercel.app/about): Calculation authority presets, astronomical formulas, verified Quran provenance, and privacy disclosures.
+- [Contact & Feedback](https://miqatak-prayer.vercel.app/contact): Validated structured feedback and religious-content review reporting.
+- [Report Timing Discrepancy](https://miqatak-prayer.vercel.app/report-timing): Prayer timing comparison form with opt-in, privacy-rounded (~1 km) calculation diagnostics.
