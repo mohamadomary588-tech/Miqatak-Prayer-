@@ -3,7 +3,7 @@ import { useLocation } from "react-router";
 import { useSelector } from "react-redux";
 import { useTranslation } from "@brain/i18n/useTranslation.js";
 
-const SITE_ORIGIN = "https://miqatak-prayer-six.vercel.app";
+const SITE_ORIGIN = "https://miqatak-prayer.vercel.app";
 
 const ROUTE_META = {
   "/": {
