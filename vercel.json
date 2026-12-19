@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
-      "source": "/((?!assets/|robots\\.txt|sitemap\\.xml|llms\\.txt|theme-init\\.js|favicon\\.ico|favicon\\.svg|site\\.webmanifest|apple-touch-icon\\.png|og-image\\.jpg|og-image\\.png).*)",
+      "source": "/((?!assets/|robots\\.txt|sitemap\\.xml|llms\\.txt|theme-init\\.js|splash\\.css|favicon\\.ico|favicon\\.svg|site\\.webmanifest|apple-touch-icon\\.png|og-image\\.jpg|og-image\\.png).*)",
       "destination": "/index.html"
     }
   ],
@@ -46,7 +46,7 @@
       ]
     },
     {
-      "source": "/(robots\\.txt|sitemap\\.xml|llms\\.txt|favicon\\.svg|site\\.webmanifest)",
+      "source": "/(robots\\.txt|sitemap\\.xml|llms\\.txt|splash\\.css|favicon\\.svg|site\\.webmanifest|og-image\\.jpg)",
       "headers": [
         {
           "key": "Cache-Control",
