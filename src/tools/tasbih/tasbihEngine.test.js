@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { MAX_CUSTOM_DHIKR } from "../schemas/stateSchemas.js";
+import {
+  ADHKAR_CATEGORIES,
+  ADHKAR_ITEMS,
+} from "../../brain/data/adhkarCatalog.js";
+import {
+  MAX_CUSTOM_DHIKR,
+  tasbihStateSchema,
+} from "../schemas/stateSchemas.js";
 import {
   addCustomDhikrItem,
   createDefaultTasbihState,
@@ -13,6 +20,18 @@ import {
   syncAdhkarDateKey,
   updateTasbihTarget,
 } from "./tasbihEngine.js";
+
+function normalizeArabicForDedup(value) {
+  return value
+    .normalize("NFC")
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 describe("tasbihEngine", () => {
   it("increments counts, rolls over cleanly on target completion, and tracks cycles & lifetimeTotal", () => {
@@ -135,5 +154,179 @@ describe("tasbihEngine", () => {
     expect(nextDay.adhkarDateKey).toBe("2026-12-18");
     expect(nextDay.adhkarCounts).toEqual({});
     expect(nextDay.lifetimeTotal).toBe(3);
+  });
+});
+
+describe("ADHKAR_ITEMS catalog & morning expansion integrity", () => {
+  const validCategoryIds = new Set(ADHKAR_CATEGORIES.map((cat) => cat.id));
+  const morningItems = ADHKAR_ITEMS.filter(
+    (item) => item.category === "morning",
+  );
+
+  it("ensures every catalog entry has a valid category, unique ID, verified bilingual fields, and no per-category Arabic duplicates", () => {
+    expect(ADHKAR_ITEMS.length).toBeGreaterThan(0);
+    expect(morningItems.length).toBeGreaterThanOrEqual(10);
+    expect(morningItems.some((item) => item.target === 1)).toBe(true);
+    expect(morningItems.some((item) => item.target > 1)).toBe(true);
+
+    const seenIds = new Set();
+    const seenCategoryTexts = new Set();
+
+    for (const item of ADHKAR_ITEMS) {
+      expect(typeof item.id, "Missing string id").toBe("string");
+      expect(item.id.trim(), `Whitespace in id: ${item.id}`).toBe(item.id);
+      expect(item.id.length, "Empty id").toBeGreaterThan(0);
+      expect(seenIds.has(item.id), `Duplicate id: ${item.id}`).toBe(false);
+      seenIds.add(item.id);
+
+      expect(
+        validCategoryIds.has(item.category),
+        `Unknown category "${item.category}" on ${item.id}`,
+      ).toBe(true);
+
+      expect(typeof item.arabic, `Missing arabic on ${item.id}`).toBe("string");
+      expect(item.arabic.trim().length, `Short arabic on ${item.id}`).toBeGreaterThan(5);
+      expect(item.arabic, `Arabic script missing on ${item.id}`).toMatch(/[\u0600-\u06FF]/);
+      expect(item.arabic, `Unpopulated placeholder on ${item.id}`).not.toContain(
+        "POPULATE_FROM_VERIFIED_EDITION",
+      );
+
+      const dedupKey = `${item.category}:${normalizeArabicForDedup(item.arabic)}`;
+      expect(
+        seenCategoryTexts.has(dedupKey),
+        `Duplicate Arabic text in category "${item.category}" on ${item.id}`,
+      ).toBe(false);
+      seenCategoryTexts.add(dedupKey);
+
+      expect(
+        typeof item.transliteration,
+        `Missing transliteration on ${item.id}`,
+      ).toBe("string");
+      expect(
+        item.transliteration.trim().length,
+        `Empty transliteration on ${item.id}`,
+      ).toBeGreaterThan(2);
+      expect(
+        item.transliteration,
+        `Unpopulated transliteration placeholder on ${item.id}`,
+      ).not.toContain("POPULATE_FROM_VERIFIED_EDITION");
+
+      expect(
+        item.meaning?.en?.trim().length ?? 0,
+        `Missing EN meaning on ${item.id}`,
+      ).toBeGreaterThan(0);
+      expect(
+        item.meaning?.ar?.trim().length ?? 0,
+        `Missing AR meaning on ${item.id}`,
+      ).toBeGreaterThan(0);
+      expect(
+        item.source?.en?.trim().length ?? 0,
+        `Missing EN source on ${item.id}`,
+      ).toBeGreaterThan(0);
+      expect(
+        item.source?.ar?.trim().length ?? 0,
+        `Missing AR source on ${item.id}`,
+      ).toBeGreaterThan(0);
+
+      expect(Number.isInteger(item.target), `Non-integer target on ${item.id}`).toBe(true);
+      expect(item.target, `Target < 1 on ${item.id}`).toBeGreaterThanOrEqual(1);
+      expect(item.target, `Target > 1000 on ${item.id}`).toBeLessThanOrEqual(1000);
+    }
+  });
+
+  it("handles single-target completion, multi-target clamping, Zod persistence, and isolated category reset across all Morning IDs", () => {
+    let state = createDefaultTasbihState("2026-12-23");
+
+    // Seed a non-morning item to confirm Morning reset does not touch other categories
+    const nonMorningItem = ADHKAR_ITEMS.find(
+      (item) => item.category !== "morning",
+    );
+    if (nonMorningItem) {
+      state = incrementAdhkarItemCount(
+        state,
+        nonMorningItem.id,
+        nonMorningItem.target,
+        "2026-12-23",
+      ).state;
+    }
+
+    // 1. Single-read item (target = 1) completes on first tap and clamps on repeat
+    const singleTargetItem = morningItems.find((item) => item.target === 1);
+    expect(singleTargetItem).toBeDefined();
+
+    const singleFirst = incrementAdhkarItemCount(
+      state,
+      singleTargetItem.id,
+      singleTargetItem.target,
+      "2026-12-23",
+    );
+    expect(singleFirst.reachedTarget).toBe(true);
+    expect(singleFirst.state.adhkarCounts[singleTargetItem.id]).toBe(1);
+
+    const singleRepeat = incrementAdhkarItemCount(
+      singleFirst.state,
+      singleTargetItem.id,
+      singleTargetItem.target,
+      "2026-12-23",
+    );
+    expect(singleRepeat.reachedTarget).toBe(false);
+    expect(singleRepeat.state.adhkarCounts[singleTargetItem.id]).toBe(1);
+
+    // 2. Multi-count Morning item (target > 1) reaches target on exact count and clamps
+    const multiTargetItem = morningItems.find(
+      (item) => item.target > 1 && item.target <= 10,
+    );
+    expect(multiTargetItem).toBeDefined();
+
+    let nextState = singleRepeat.state;
+    for (let step = 1; step <= multiTargetItem.target; step += 1) {
+      const res = incrementAdhkarItemCount(
+        nextState,
+        multiTargetItem.id,
+        multiTargetItem.target,
+        "2026-12-23",
+      );
+      expect(res.reachedTarget).toBe(step === multiTargetItem.target);
+      nextState = res.state;
+    }
+
+    const multiOverflow = incrementAdhkarItemCount(
+      nextState,
+      multiTargetItem.id,
+      multiTargetItem.target,
+      "2026-12-23",
+    );
+    expect(multiOverflow.reachedTarget).toBe(false);
+    expect(multiOverflow.state.adhkarCounts[multiTargetItem.id]).toBe(
+      multiTargetItem.target,
+    );
+
+    // 3. Populate every Morning ID and confirm Zod persistence accepts the full map
+    state = multiOverflow.state;
+    for (const item of morningItems) {
+      state = incrementAdhkarItemCount(
+        state,
+        item.id,
+        item.target,
+        "2026-12-23",
+      ).state;
+    }
+
+    const parsed = tasbihStateSchema.safeParse(state);
+    expect(parsed.success).toBe(true);
+
+    // 4. Resetting the Morning category clears all Morning keys while preserving other categories
+    const morningIds = morningItems.map((item) => item.id);
+    const resetState = resetAdhkarCategoryCounts(
+      state,
+      morningIds,
+      "2026-12-23",
+    );
+    for (const id of morningIds) {
+      expect(resetState.adhkarCounts[id]).toBeUndefined();
+    }
+    if (nonMorningItem) {
+      expect(resetState.adhkarCounts[nonMorningItem.id]).toBe(1);
+    }
   });
 });
