@@ -1,6 +1,8 @@
 import { CheckCircle2, Info, Languages, RotateCcw } from "lucide-react";
 import { ADHKAR_CATEGORIES } from "@brain/data/adhkarCatalog.js";
 
+const LONG_ARABIC_THRESHOLD = 110;
+
 export function AdhkarChecklistPanel({
   activeCategory,
   items,
@@ -27,9 +29,12 @@ export function AdhkarChecklistPanel({
   );
 
   return (
-    <section aria-label={t("tasbihPage.tabs.adhkar")} className="space-y-5">
+    <section
+      aria-label={t("tasbihPage.tabs.adhkar")}
+      className="min-w-0 space-y-5"
+    >
       {/* Category Toolbar */}
-      <div className="rounded-3xl border border-border-subtle bg-surface p-4 sm:p-5">
+      <div className="min-w-0 rounded-3xl border border-border-subtle bg-surface p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
@@ -87,9 +92,12 @@ export function AdhkarChecklistPanel({
         </div>
 
         <div className="mt-4 space-y-1.5">
-          <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
             <span>{t("tasbihPage.adhkar.progressLabel")}</span>
-            <span className="mq-tabular font-bold text-accent-emerald">
+            <span
+              aria-live="polite"
+              className="mq-tabular font-bold text-accent-emerald"
+            >
               {completedInCat} / {categoryItems.length} ({progressPct}%)
             </span>
           </div>
@@ -110,7 +118,7 @@ export function AdhkarChecklistPanel({
       </div>
 
       {/* Adhkar Cards */}
-      <ol className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <ol className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
         {categoryItems.map((item) => {
           const currentCount = Math.min(
             item.target,
@@ -118,29 +126,36 @@ export function AdhkarChecklistPanel({
           );
           const done = currentCount >= item.target;
           const cardRatio = item.target > 0 ? currentCount / item.target : 0;
+          const isLongArabic =
+            (item.arabic?.length ?? 0) > LONG_ARABIC_THRESHOLD;
+          const localizedSource = item.source?.[locale] ?? "";
+          const localizedMeaning = item.meaning?.[locale] ?? "";
+          const actionLabel = done
+            ? t("tasbihPage.adhkar.completed")
+            : t("tasbihPage.adhkar.tapToCount");
 
           return (
             <li
               key={item.id}
-              className={`flex flex-col justify-between gap-4 rounded-3xl border p-5 transition-colors ${
+              className={`flex min-w-0 flex-col justify-between gap-4 rounded-3xl border p-5 transition-colors ${
                 done
                   ? "border-accent-emerald/55 bg-accent-emerald/8"
                   : "border-border-subtle bg-surface"
               }`}
             >
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full border border-border-subtle bg-surface-elevated px-2.5 py-0.5 text-[11px] font-semibold text-ink-muted">
-                    {item.source[locale]}
+              <div className="min-w-0 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="max-w-full wrap-break-word rounded-full border border-border-subtle bg-surface-elevated px-2.5 py-0.5 text-[11px] font-semibold text-ink-muted">
+                    {localizedSource}
                   </span>
 
                   {done ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-accent-emerald px-2.5 py-0.5 text-[11px] font-bold text-white">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent-emerald px-2.5 py-0.5 text-[11px] font-bold text-white">
                       <CheckCircle2 aria-hidden="true" className="h-3 w-3" />
                       <span>{t("tasbihPage.adhkar.completed")}</span>
                     </span>
                   ) : (
-                    <span className="mq-tabular text-xs font-bold text-accent-gold">
+                    <span className="mq-tabular shrink-0 text-xs font-bold text-accent-gold">
                       {currentCount} / {item.target}
                     </span>
                   )}
@@ -149,23 +164,29 @@ export function AdhkarChecklistPanel({
                 <p
                   lang="ar"
                   dir="rtl"
-                  className="pt-1 text-xl font-bold leading-loose text-ink-primary sm:text-2xl"
+                  className={`pt-1 font-bold tracking-normal wrap-break-word text-ink-primary ${
+                    isLongArabic
+                      ? "text-lg leading-loose sm:text-xl"
+                      : "text-xl leading-loose sm:text-2xl"
+                  }`}
                 >
                   {item.arabic}
                 </p>
 
                 {showTransliteration && item.transliteration && (
-                  <p className="text-xs font-semibold text-accent-emerald sm:text-sm">
+                  <p className="wrap-break-word text-xs font-semibold leading-relaxed text-accent-emerald sm:text-sm">
                     {item.transliteration}
                   </p>
                 )}
 
-                <p className="text-xs leading-relaxed text-ink-secondary">
-                  {item.meaning[locale]}
-                </p>
+                {localizedMeaning && (
+                  <p className="wrap-break-word text-xs leading-relaxed text-ink-secondary">
+                    {localizedMeaning}
+                  </p>
+                )}
               </div>
 
-              <div className="space-y-2.5 pt-1">
+              <div className="min-w-0 space-y-2.5 pt-1">
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-elevated">
                   <div
                     style={{ transform: `scaleX(${cardRatio})` }}
@@ -176,19 +197,16 @@ export function AdhkarChecklistPanel({
                 <button
                   type="button"
                   disabled={done}
+                  aria-label={`${actionLabel} (${currentCount} / ${item.target}): ${localizedMeaning || localizedSource}`}
                   onClick={() => onIncrementItem(item.id, item.target)}
-                  className={`touch-manipulation flex w-full items-center justify-between rounded-2xl px-4 py-3 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-emerald ${
+                  className={`touch-manipulation flex w-full items-center justify-between gap-2 rounded-2xl px-4 py-3 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-emerald ${
                     done
                       ? "cursor-default bg-accent-emerald/15 text-accent-emerald"
                       : "bg-accent-emerald text-white hover:opacity-92 active:scale-[0.99]"
                   }`}
                 >
-                  <span>
-                    {done
-                      ? t("tasbihPage.adhkar.completed")
-                      : t("tasbihPage.adhkar.tapToCount")}
-                  </span>
-                  <span className="mq-tabular text-sm">
+                  <span>{actionLabel}</span>
+                  <span className="mq-tabular shrink-0 text-sm">
                     {currentCount} / {item.target}
                   </span>
                 </button>
@@ -203,7 +221,9 @@ export function AdhkarChecklistPanel({
           aria-hidden="true"
           className="mt-0.5 h-4 w-4 shrink-0 text-accent-emerald"
         />
-        <span>{t("tasbihPage.adhkar.dailyResetNote")}</span>
+        <span className="min-w-0 wrap-break-word">
+          {t("tasbihPage.adhkar.dailyResetNote")}
+        </span>
       </p>
     </section>
   );
