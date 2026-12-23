@@ -89,6 +89,46 @@ export const ADHKAR_ITEMS = [
     source: { en: "Sahih Muslim", ar: "صحيح مسلم" },
   },
   {
+    id: "after-allahumma-anta-salam",
+    category: "afterPrayer",
+    arabic:
+      "اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
+    transliteration: "Allahumma Antas-Salamu wa minkas-salam, tabarakta ya Dhal-Jalali wal-Ikram",
+    meaning: {
+      en: "Recited once right after the three Istighfar, affirming Allah as the Source of Peace and blessing the Possessor of Majesty and Honor.",
+      ar: "يُقال مرة واحدة عقب الاستغفار ثلاثًا بعد السلام من الفريضة.",
+    },
+    target: 1,
+    source: { en: "Sahih Muslim", ar: "صحيح مسلم" },
+  },
+  {
+    id: "after-la-mania",
+    category: "afterPrayer",
+    arabic:
+      "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
+    transliteration: "La ilaha illAllahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa Huwa ala kulli shay'in qadir, Allahumma la mani'a lima a'tayt, wa la mu'tiya lima mana't, wa la yanfa'u dhal-jaddi minkal-jadd",
+    meaning: {
+      en: "Declaring Allah’s sole right to worship and absolute decree—none can withhold what He grants, none can grant what He withholds, and worldly status benefits no one against Him.",
+      ar: "التهليل والإقرار بأن الأمر والمنع والعطاء بيد الله وحده، ولا ينفع ذا الغنى والجاه غناه دون طاعة الله.",
+    },
+    target: 1,
+    source: { en: "Sahih al-Bukhari & Muslim", ar: "متفق عليه" },
+  },
+  {
+    id: "after-la-hawla-tahlil",
+    category: "afterPrayer",
+    arabic:
+      "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ، وَلَا نَعْبُدُ إِلَّا إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لَا إِلَٰهَ إِلَّا اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ",
+    transliteration: "La ilaha illAllahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa Huwa ala kulli shay'in qadir, la hawla wa la quwwata illa billah, la ilaha illAllah, wa la na'budu illa iyyah, lahun-ni'matu wa lahul-fadlu wa lahuth-thana'ul-hasan, la ilaha illAllahu mukhlisina lahud-dina wa law karihal-kafirun",
+    meaning: {
+      en: "Affirming total reliance on Allah’s power, attributing every blessing, favor, and worthy praise to Him, and dedicating worship sincerely to Him alone.",
+      ar: "التهليل والحوقلة والاعتراف لله وحده بالنعمة والفضل والثناء الحسن وإخلاص الدين له.",
+    },
+    target: 1,
+    source: { en: "Sahih Muslim", ar: "صحيح مسلم" },
+  },
+
+  {
     id: "after-subhanallah",
     category: "afterPrayer",
     arabic: "سُبْحَانَ اللَّهِ",
@@ -123,6 +163,98 @@ export const ADHKAR_ITEMS = [
     },
     target: 33,
     source: { en: "Sahih Muslim", ar: "صحيح مسلم" },
+  },
+  {
+    id: "after-surah-ikhlas",
+    category: "afterPrayer",
+    arabic: "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
+    transliteration: "qul huwa l-lahu aḥadun, al-lahu l-ṣamadu, lam yalid walam yūlad, walam yakun lahu kufuwan aḥadun",
+    meaning: {
+      en: "Surah Al-Ikhlas affirming Allah’s absolute oneness and self-sufficiency—recited once after every obligatory prayer, and three times after Fajr and Maghrib.",
+      ar: "سورة الإخلاص — تُقرأ مرة بعد كل صلاة مكتوبة، وثلاث مرات بعد الفجر والمغرب.",
+    },
+    target: 1,
+    source: {
+      en: "Quran 112:1–4 · Sunan Abi Dawud (Sahih)",
+      ar: "سورة الإخلاص (١–٤) · سنن أبي داود (صحيح)",
+    },
+  },
+  {
+    id: "after-surah-falaq",
+    category: "afterPrayer",
+    arabic: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+    transliteration: "qul aʿūdhu birabbi l-falaqi, min sharri mā khalaqa, wamin sharri ghāsiqin idhā waqaba, wamin sharri l-nafāthāti fī l-ʿuqadi, wamin sharri ḥāsidin idhā ḥasada",
+    meaning: {
+      en: "Surah Al-Falaq seeking refuge in the Lord of daybreak—recited once after every obligatory prayer, and three times after Fajr and Maghrib.",
+      ar: "سورة الفلق — تُقرأ مرة بعد كل صلاة مكتوبة، وثلاث مرات بعد الفجر والمغرب.",
+    },
+    target: 1,
+    source: {
+      en: "Quran 113:1–5 · Sunan Abi Dawud (Sahih)",
+      ar: "سورة الفلق (١–٥) · سنن أبي داود (صحيح)",
+    },
+  },
+  {
+    id: "after-surah-nas",
+    category: "afterPrayer",
+    arabic: "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
+    transliteration: "qul aʿūdhu birabbi l-nāsi, maliki l-nāsi, ilāhi l-nāsi, min sharri l-waswāsi l-khanāsi, alladhī yuwaswisu fī ṣudūri l-nāsi, mina l-jinati wal-nāsi",
+    meaning: {
+      en: "Surah An-Nas seeking refuge in the Lord, Sovereign, and God of humanity—recited once after every obligatory prayer, and three times after Fajr and Maghrib.",
+      ar: "سورة الناس — تُقرأ مرة بعد كل صلاة مكتوبة، وثلاث مرات بعد الفجر والمغرب.",
+    },
+    target: 1,
+    source: {
+      en: "Quran 114:1–6 · Sunan Abi Dawud (Sahih)",
+      ar: "سورة الناس (١–٦) · سنن أبي داود (صحيح)",
+    },
+  },
+  {
+    id: "after-ayat-kursi",
+    category: "afterPrayer",
+    arabic: "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+    transliteration: "al-lahu lā ilāha illā huwa l-ḥayu l-qayūmu lā takhudhuhu sinatun walā nawmun lahu mā fī l-samāwāti wamā fī l-arḍi man dhā alladhī yashfaʿu ʿindahu illā bi-idh'nihi yaʿlamu mā bayna aydīhim wamā khalfahum walā yuḥīṭūna bishayin min ʿil'mihi illā bimā shāa wasiʿa kur'siyyuhu l-samāwāti wal-arḍa walā yaūduhu ḥif'ẓuhumā wahuwa l-ʿaliyu l-ʿaẓīmu",
+    meaning: {
+      en: "Ayat al-Kursi (Al-Baqarah 2:255), the greatest verse of the Quran—recited once following every obligatory prayer.",
+      ar: "آية الكرسي (البقرة: ٢٥٥) — تُقرأ مرة واحدة دبر كل صلاة مكتوبة.",
+    },
+    target: 1,
+    source: {
+      en: "Quran 2:255 · al-Nasa'i al-Kubra (Sahih)",
+      ar: "البقرة: ٢٥٥ · السنن الكبرى للنسائي (صحيح)",
+    },
+  },
+  {
+    id: "after-tahlil-yuhyi-yumit",
+    category: "afterPrayer",
+    arabic:
+      "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+    transliteration: "La ilaha illAllahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, yuhyi wa yumitu wa Huwa ala kulli shay'in qadir",
+    meaning: {
+      en: "Affirming Allah’s sole sovereignty, praise, and power over life and death—recited ten times specifically after Fajr and Maghrib prayers.",
+      ar: "التهليل والإقرار بأن الإحياء والإماتة بيد الله وحده — يُقال عشر مرات بعد صلاتي الفجر والمغرب.",
+    },
+    target: 10,
+    source: {
+      en: "Jami' at-Tirmidhi & Ahmad (Grading discussed; Fajr & Maghrib)",
+      ar: "سنن الترمذي وأحمد (مختلف في إسناده؛ بعد الفجر والمغرب)",
+    },
+  },
+  {
+    id: "after-ilman-nafian",
+    category: "afterPrayer",
+    arabic:
+      "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا",
+    transliteration: "Allahumma inni as'aluka ilman nafi'an, wa rizqan tayyiban, wa amalan mutaqabbalan",
+    meaning: {
+      en: "Asking Allah for beneficial knowledge, lawful and wholesome provision, and accepted deeds—recited once after finishing the Fajr prayer.",
+      ar: "سؤال الله العلم النافع والرزق الطيب والعمل المتقبل — يُقال مرة واحدة بعد السلام من صلاة الفجر.",
+    },
+    target: 1,
+    source: {
+      en: "Sunan Ibn Majah (After Fajr; graded Hasan/Sahih by several scholars)",
+      ar: "سنن ابن ماجه (بعد الفجر؛ صحّحه وحسّنه جمع من أهل العلم)",
+    },
   },
 
   // Morning Adhkar
