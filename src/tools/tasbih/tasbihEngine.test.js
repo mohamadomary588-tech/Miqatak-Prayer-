@@ -163,6 +163,81 @@ describe("ADHKAR_ITEMS catalog & morning expansion integrity", () => {
     (item) => item.category === "morning",
   );
 
+  it("preserves legacy afterPrayer IDs, enforces expanded coverage, validates Zod persistence, and resets afterPrayer without touching Morning counts", () => {
+    const afterPrayerItems = ADHKAR_ITEMS.filter(
+      (item) => item.category === "afterPrayer",
+    );
+    const afterPrayerIds = afterPrayerItems.map((item) => item.id);
+
+    expect(afterPrayerItems.length).toBeGreaterThanOrEqual(13);
+    for (const legacyId of [
+      "after-istighfar",
+      "after-subhanallah",
+      "after-alhamdulillah",
+      "after-allahuakbar",
+    ]) {
+      expect(afterPrayerIds).toContain(legacyId);
+    }
+
+    // Confirm corrected Sunnah targets for Fajr/Maghrib and post-Fajr items
+    expect(
+      afterPrayerItems.find((item) => item.id === "after-tahlil-yuhyi-yumit")
+        ?.target,
+    ).toBe(10);
+    expect(
+      afterPrayerItems.find((item) => item.id === "after-ilman-nafian")?.target,
+    ).toBe(1);
+
+    let state = createDefaultTasbihState("2026-12-23");
+    state = incrementAdhkarItemCount(
+      state,
+      "morning-tasbih",
+      100,
+      "2026-12-23",
+    ).state;
+
+    // Complete a single-target Quranic item (Ayat al-Kursi) and verify clamping
+    const kursi = incrementAdhkarItemCount(
+      state,
+      "after-ayat-kursi",
+      1,
+      "2026-12-23",
+    );
+    expect(kursi.reachedTarget).toBe(true);
+    const kursiRepeat = incrementAdhkarItemCount(
+      kursi.state,
+      "after-ayat-kursi",
+      1,
+      "2026-12-23",
+    );
+    expect(kursiRepeat.reachedTarget).toBe(false);
+    expect(kursiRepeat.state.adhkarCounts["after-ayat-kursi"]).toBe(1);
+
+    // Populate all afterPrayer IDs and confirm Zod persistence accepts the full map
+    state = kursiRepeat.state;
+    for (const item of afterPrayerItems) {
+      state = incrementAdhkarItemCount(
+        state,
+        item.id,
+        item.target,
+        "2026-12-23",
+      ).state;
+    }
+
+    expect(tasbihStateSchema.safeParse(state).success).toBe(true);
+
+    // Resetting afterPrayer clears all afterPrayer counts while keeping morning-tasbih intact
+    const resetState = resetAdhkarCategoryCounts(
+      state,
+      afterPrayerIds,
+      "2026-12-23",
+    );
+    for (const id of afterPrayerIds) {
+      expect(resetState.adhkarCounts[id]).toBeUndefined();
+    }
+    expect(resetState.adhkarCounts["morning-tasbih"]).toBe(1);
+  });
+
   it("ensures every catalog entry has a valid category, unique ID, verified bilingual fields, and no per-category Arabic duplicates", () => {
     expect(ADHKAR_ITEMS.length).toBeGreaterThan(0);
     expect(morningItems.length).toBeGreaterThanOrEqual(10);
@@ -185,11 +260,17 @@ describe("ADHKAR_ITEMS catalog & morning expansion integrity", () => {
       ).toBe(true);
 
       expect(typeof item.arabic, `Missing arabic on ${item.id}`).toBe("string");
-      expect(item.arabic.trim().length, `Short arabic on ${item.id}`).toBeGreaterThan(5);
-      expect(item.arabic, `Arabic script missing on ${item.id}`).toMatch(/[\u0600-\u06FF]/);
-      expect(item.arabic, `Unpopulated placeholder on ${item.id}`).not.toContain(
-        "POPULATE_FROM_VERIFIED_EDITION",
+      expect(
+        item.arabic.trim().length,
+        `Short arabic on ${item.id}`,
+      ).toBeGreaterThan(5);
+      expect(item.arabic, `Arabic script missing on ${item.id}`).toMatch(
+        /[\u0600-\u06FF]/,
       );
+      expect(
+        item.arabic,
+        `Unpopulated placeholder on ${item.id}`,
+      ).not.toContain("POPULATE_FROM_VERIFIED_EDITION");
 
       const dedupKey = `${item.category}:${normalizeArabicForDedup(item.arabic)}`;
       expect(
@@ -228,9 +309,14 @@ describe("ADHKAR_ITEMS catalog & morning expansion integrity", () => {
         `Missing AR source on ${item.id}`,
       ).toBeGreaterThan(0);
 
-      expect(Number.isInteger(item.target), `Non-integer target on ${item.id}`).toBe(true);
+      expect(
+        Number.isInteger(item.target),
+        `Non-integer target on ${item.id}`,
+      ).toBe(true);
       expect(item.target, `Target < 1 on ${item.id}`).toBeGreaterThanOrEqual(1);
-      expect(item.target, `Target > 1000 on ${item.id}`).toBeLessThanOrEqual(1000);
+      expect(item.target, `Target > 1000 on ${item.id}`).toBeLessThanOrEqual(
+        1000,
+      );
     }
   });
 
