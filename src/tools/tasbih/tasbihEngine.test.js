@@ -495,4 +495,83 @@ describe("ADHKAR_ITEMS catalog & morning expansion integrity", () => {
       expect(resetState.adhkarCounts[nonMorningItem.id]).toBe(1);
     }
   });
+  it("preserves legacy sleep IDs, enforces exact Sunnah sleep targets, validates Zod persistence, and isolates sleep resets", () => {
+    const sleepItems = ADHKAR_ITEMS.filter((item) => item.category === "sleep");
+    const sleepIds = sleepItems.map((item) => item.id);
+
+    // Exact count: 3 legacy Fatimah Tasbih + 7 net-new bedtime supplications = 10
+    expect(sleepItems.length).toBe(10);
+
+    const expectedTargets = {
+      "sleep-fatimah-subhan": 33,
+      "sleep-fatimah-hamd": 33,
+      "sleep-fatimah-takbir": 34,
+      "sleep-bismika-rabbi": 1,
+      "sleep-khalaqta-nafsi": 1,
+      "sleep-qini-adhabak": 3,
+      "sleep-bismika-amut": 1,
+      "sleep-alhamdulillah-atamana": 1,
+      "sleep-alim-ghayb": 1,
+      "sleep-aslamtu-nafsi": 1,
+    };
+
+    for (const [id, target] of Object.entries(expectedTargets)) {
+      const entry = sleepItems.find((item) => item.id === id);
+      expect(entry).toBeDefined();
+      expect(entry?.target).toBe(target);
+    }
+
+    // Confirm #06 stayed consistent with morning-alim-ghayb
+    const morningAlim = ADHKAR_ITEMS.find(
+      (item) => item.id === "morning-alim-ghayb",
+    );
+    const sleepAlim = sleepItems.find((item) => item.id === "sleep-alim-ghayb");
+    expect(sleepAlim?.arabic).toBe(morningAlim?.arabic);
+    expect(sleepAlim?.transliteration).toBe(morningAlim?.transliteration);
+
+    let state = createDefaultTasbihState("2026-12-23");
+    state = incrementAdhkarItemCount(
+      state,
+      "evening-tasbih",
+      100,
+      "2026-12-23",
+    ).state;
+
+    // Single-target clamping on sleep-bismika-amut (corrected from 33 -> 1)
+    const first = incrementAdhkarItemCount(
+      state,
+      "sleep-bismika-amut",
+      1,
+      "2026-12-23",
+    );
+    expect(first.reachedTarget).toBe(true);
+    const repeat = incrementAdhkarItemCount(
+      first.state,
+      "sleep-bismika-amut",
+      1,
+      "2026-12-23",
+    );
+    expect(repeat.reachedTarget).toBe(false);
+    expect(repeat.state.adhkarCounts["sleep-bismika-amut"]).toBe(1);
+
+    // Populate all 10 sleep IDs and confirm Zod persistence accepts the full map
+    state = repeat.state;
+    for (const item of sleepItems) {
+      state = incrementAdhkarItemCount(
+        state,
+        item.id,
+        item.target,
+        "2026-12-23",
+      ).state;
+    }
+
+    expect(tasbihStateSchema.safeParse(state).success).toBe(true);
+
+    // Resetting sleep clears all sleep counts without touching evening-tasbih
+    const resetState = resetAdhkarCategoryCounts(state, sleepIds, "2026-12-23");
+    for (const id of sleepIds) {
+      expect(resetState.adhkarCounts[id]).toBeUndefined();
+    }
+    expect(resetState.adhkarCounts["evening-tasbih"]).toBe(1);
+  });
 });
