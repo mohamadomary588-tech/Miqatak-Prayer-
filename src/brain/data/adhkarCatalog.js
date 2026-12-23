@@ -640,4 +640,109 @@ export const ADHKAR_ITEMS = [
     target: 34,
     source: { en: "Sahih al-Bukhari & Muslim", ar: "متفق عليه" },
   },
+  {
+    id: "sleep-bismika-rabbi",
+    category: "sleep",
+    arabic: "بِاسْمِكَ رَبِّ وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، إِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ",
+    transliteration: "Bismika Rabbi Wada`tu Janbi wa bika arfa'uhu, In amsakta nafsi farhamha wa in arsaltaha fahfazha bima tahfazu bihi ibadakas-salihin",
+    meaning: {
+      en: "Laying one's side down in Allah's Name, asking for mercy if He takes the soul during sleep and for the protection granted to His righteous servants if He returns it.",
+      ar: "الاضطجاع على الشق الأيمن باسم الله، وسؤاله الرحمة إن قُبضت النفس والحفظ بما يحفظ به عباده الصالحين إن أُرسلت.",
+    },
+    target: 1,
+    source: {
+      en: "Sahih al-Bukhari & Muslim",
+      ar: "متفق عليه",
+    },
+  },
+  {
+    id: "sleep-khalaqta-nafsi",
+    category: "sleep",
+    arabic: "للَّهُمَّ خَلَقْتَ نَفْسِي وَأَنْتَ تَوَفَّاهَا لَكَ مَمَاتُهَا وَمَحْيَاهَا إِنْ أَحْيَيْتَهَا فَاحْفَظْهَا وَإِنْ أَمَتَّهَا فَاغْفِرْ لَهَا اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ",
+    transliteration: "O Allah, Thou created my being and it is for Thee to take it to its ultimate goal. And its death and life is due to Thee, and if Thou givest it life, safeguard it; and if Thou bringst death, grant it pardon. O Allah, I beg of Thee safety",
+    meaning: {
+      en: "Acknowledging Allah as the Creator and Taker of the soul, asking Him to protect it if He grants it life, forgive it if He takes it, and grant complete wellbeing.",
+      ar: "الإقرار بأن الله خلق النفس وهو يتوفاها وله مماتها ومحياها، وسؤاله حفظها أو مغفرتها والعافية.",
+    },
+    target: 1,
+    source: {
+      en: "Sahih Muslim",
+      ar: "صحيح مسلم",
+    },
+  },
+  {
+    id: "sleep-qini-adhabak",
+    category: "sleep",
+    arabic: "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ",
+    transliteration: "O Allah, guard me from Thy punishment on the day when Thou raisest up Thy servants",
+    meaning: {
+      en: "Seeking Allah's protection three times from His punishment on the Day He resurrects His servants, recited when placing the right hand beneath the cheek.",
+      ar: "الاستعاذة بالله ثلاث مرات من عذابه يوم يبعث عباده عند وضع اليد اليمنى تحت الخد للنوم.",
+    },
+    target: 3,
+    source: {
+      en: "Sunan Abi Dawud & al-Tirmidhi (Sahih)",
+      ar: "سنن أبي داود والترمذي (صحيح)",
+    },
+  },
+  {
+    id: "sleep-bismika-amut",
+    category: "sleep",
+    arabic: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا وعند الأسْتَيْقَاظَ مِنْ النوم: الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا، وَإِلَيْهِ النُّشُورُ",
+    transliteration: "In Your name, O Allah, I die and I live. And upon waking from sleep: Praise be to Allah, Who has given us life after having caused us to die, and to Him is the resurrection",
+    meaning: {
+      en: "Entrusting sleep and waking to Allah's Name once before resting.",
+      ar: "تفويض الموت والحياة باسم الله مرة واحدة عند إرادة النوم.",
+    },
+    target: 1,
+    source: {
+      en: "Sahih al-Bukhari & Muslim",
+      ar: "متفق عليه",
+    },
+  },
+  {
+    id: "sleep-alhamdulillah-atamana",
+    category: "sleep",
+    arabic: "مْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَكَفَانَا وَآوَانَا فَكَمْ مِمَّنْ لاَ كَافِيَ لَهُ وَلاَ مُئْوِيَ",
+    transliteration: "Praise is due to Allah Who fed us, provided us drink, sufficed us and provided us with shelter, for many a people there is none to suffice and none to provide shelter",
+    meaning: {
+      en: "Praising Allah once upon retiring to bed for providing food, drink, sufficiency, and shelter while reflecting on those who have none.",
+      ar: "حمد الله مرة واحدة عند آوى الإنسان إلى فراشه على نعمة الإطعام والسقيا والكفاية والإيواء.",
+    },
+    target: 1,
+    source: {
+      en: "Sahih Muslim",
+      ar: "صحيح مسلم",
+    },
+  },
+  {
+    id: "sleep-alim-ghayb",
+    category: "sleep",
+    arabic: "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ",
+    transliteration: "Allahumma alimal-ghaybi wash-shahadati fatiras-samawati wal-ard, rabba kulli shay'in wa malikah, ashhadu an la ilaha illa Anta, a'udhu bika min sharri nafsi wa min sharrish-shaytani wa shirkih, wa an aqtarifa ala nafsi su'an aw ajurrahu ila muslim",
+    meaning: {
+      en: "Addressing the Knower of the unseen and seen, Creator of the heavens and earth, and seeking bedtime protection from one's own evil, Shaytan's misguidance, and harming oneself or any Muslim.",
+      ar: "التوسل بعالم الغيب والشهادة فاطر السماوات والأرض والاستعاذة عند النوم من شر النفس والشيطان ومن أذى النفس أو أي مسلم.",
+    },
+    target: 1,
+    source: {
+      en: "Sunan Abi Dawud & al-Tirmidhi (Sahih)",
+      ar: "سنن أبي داود والترمذي (صحيح)",
+    },
+  },
+  {
+    id: "sleep-aslamtu-nafsi",
+    category: "sleep",
+    arabic: "اللَّهُمَّ أَسْلَمْتُ وَجْهِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لاَ مَلْجَأَ وَلاَ مَنْجَا مِنْكَ إِلاَّ إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ",
+    transliteration: "Allahumma aslamtu wajhi ilaika, wa fawwadtu 'amri ilaika wa alja'tu dhahri ilaika, raghbatan wa rahbatan ilaika, la malja'a wa la manja minka illa ilaika. Amantu bikitabik al-ladhi anzalta wa binabiyyika al-ladhi arsalta",
+    meaning: {
+      en: "Concluding bedtime remembrance surrendering one's soul, affairs, face, and reliance wholly to Allah in hope and awe, affirming faith in His Book and His Prophet.",
+      ar: "دعاء ختام النوم بإسلام النفس وتفويض الأمر وتوجيه الوجه وإلجاء الظهر إلى الله رغبةً ورهبةً، مع الإيمان بكتابه ونبيه.",
+    },
+    target: 1,
+    source: {
+      en: "Sahih al-Bukhari & Muslim",
+      ar: "متفق عليه",
+    },
+  },
 ];
