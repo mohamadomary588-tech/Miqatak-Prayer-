@@ -482,6 +482,127 @@ export const ADHKAR_ITEMS = [
     source: { en: "Sahih al-Bukhari & Muslim", ar: "متفق عليه" },
   },
 
+  {
+    id: "evening-afw-afiyah",
+    category: "evening",
+    arabic: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي وَعَنْ يَمِينِي وَعَنْ شِمَالِي وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+    transliteration: "Allahumma inni as'alukal-afwa wal-afiyata fid-dunya wal-akhirah, Allahumma inni as'alukal-afwa wal-afiyata fi dini wa dunyaya wa ahli wa mali, Allahummastur awrati wa amin raw'ati, Allahummahfazni min bayni yadayya wa min khalfi wa an yamini wa an shimali wa min fawqi, wa a'udhu bi-azamatika an ughtala min tahti",
+    meaning: {
+      en: "Comprehensive evening supplication asking Allah for pardon and wellbeing in religion, worldly affairs, family, and wealth, along with calm and protection from every direction.",
+      ar: "دعاء جامع مساءً لطلب العفو والعافية في الدين والدنيا والأهل والمال والستر والأمن والحفظ من كل الجهات.",
+    },
+    target: 1,
+    source: {
+      en: "Sunan Abi Dawud & Ibn Majah (Sahih)",
+      ar: "سنن أبي داود وابن ماجه (صحيح)",
+    },
+  },
+  {
+    id: "evening-alim-ghayb",
+    category: "evening",
+    arabic: "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ",
+    transliteration: "Allahumma alimal-ghaybi wash-shahadati fatiras-samawati wal-ard, rabba kulli shay'in wa malikah, ashhadu an la ilaha illa Anta, a'udhu bika min sharri nafsi wa min sharrish-shaytani wa shirkih, wa an aqtarifa ala nafsi su'an aw ajurrahu ila muslim",
+    meaning: {
+      en: "Addressing the Knower of the unseen and seen, Creator of the heavens and earth, and seeking evening protection from one's own evil, Shaytan's misguidance, and harming oneself or any Muslim.",
+      ar: "التوسل بعالم الغيب والشهادة فاطر السماوات والأرض والاستعاذة مساءً من شر النفس والشيطان ومن أذى النفس أو أي مسلم.",
+    },
+    target: 1,
+    source: {
+      en: "Sunan Abi Dawud & al-Tirmidhi (Sahih)",
+      ar: "سنن أبي داود والترمذي (صحيح)",
+    },
+  },
+  {
+    id: "evening-bismillah-la-yadurr",
+    category: "evening",
+    arabic: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ، وَهُوَ السَّمِيعُ الْعَلِيمُ",
+    transliteration: "Bismillahil-ladhi la yadurru ma'asmihi shay'un fil-ardi wa la fis-sama'i wa Huwas-Sami'ul-Alim",
+    meaning: {
+      en: "Invoking Allah's Name three times each evening so nothing on earth or in the heavens can bring harm, trusting in the All-Hearing, All-Knowing.",
+      ar: "التحصن باسم الله ثلاث مرات مساءً لئلا يضر شيء في الأرض ولا في السماء، توكلاً على السميع العليم.",
+    },
+    target: 3,
+    source: {
+      en: "Sunan Abi Dawud & al-Tirmidhi (Sahih)",
+      ar: "سنن أبي داود والترمذي (صحيح)",
+    },
+  },
+  {
+    id: "evening-rida",
+    category: "evening",
+    arabic: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ نَبِيًّا",
+    transliteration: "Raditu billahi rabban, wa bil-Islami dinan, wa bi-Muhammadin nabiyya",
+    meaning: {
+      en: "Affirming contentment with Allah as Lord, Islam as faith, and Muhammad as Prophet three times in the evening.",
+      ar: "إقرار بالرضا بالله ربًّا وبالإسلام دينًا وبمحمد نبيًّا ثلاث مرات مساءً.",
+    },
+    target: 3,
+    source: {
+      en: "Sunan Abi Dawud & Ahmad (Graded Hasan by several scholars)",
+      ar: "سنن أبي داود وأحمد (حسّنه جمع من أهل العلم)",
+    },
+  },
+  {
+    id: "evening-subhanallah-adad",
+    category: "evening",
+    arabic: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ",
+    transliteration: "SubhanAllahi wa bihamdih, adada khalqih, wa rida nafsih, wa zinata arshih, wa midada kalimatih",
+    meaning: {
+      en: "Multiplying praise and glorification of Allah three times by the measure of His creation, pleasure, Throne, and words (primarily narrated for morning, and often recited in the evening as well).",
+      ar: "تسبيح الله وحمده ثلاث مرات بأعظم الموازين (وردت أصلاً في الصباح، ويذكرها كثيرون مساءً أيضًا).",
+    },
+    target: 3,
+    source: {
+      en: "Sahih Muslim (Morning-primary context)",
+      ar: "صحيح مسلم (أصلها في الصباح)",
+    },
+  },
+  {
+    id: "evening-ya-hayyu",
+    category: "evening",
+    arabic: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+    transliteration: "Ya Hayyu ya Qayyumu bi-rahmatika astaghith, aslih li sha'ni kullah, wa la takilni ila nafsi tarfata ayn",
+    meaning: {
+      en: "Calling upon the Ever-Living, Self-Sustaining in the evening for mercy to set all affairs right and asking never to be left to oneself even for an instant.",
+      ar: "الاستغاثة برحمة الحي القيوم مساءً لإصلاح الشأن كله وعدم التوكل على النفس طرفة عين.",
+    },
+    target: 1,
+    source: {
+      en: "al-Nasa'i & al-Mustadrak (Graded Hasan)",
+      ar: "النسائي والمستدرك (حسّنه جمع من أهل العلم)",
+    },
+  },
+  {
+    id: "evening-tahlil-100",
+    category: "evening",
+    arabic: "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+    transliteration: "La ilaha illAllahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa Huwa ala kulli shay'in qadir",
+    meaning: {
+      en: "Affirming Allah's sole right to worship, dominion, praise, and power over all things—narrated as a daily hundred-fold remembrance.",
+      ar: "التهليل والإقرار بالملك والحمد والقدرة لله وحده، من أذكار اليوم المأثورة مئة مرة.",
+    },
+    target: 100,
+    source: {
+      en: "Sahih al-Bukhari & Muslim",
+      ar: "متفق عليه",
+    },
+  },
+  {
+    id: "evening-amsayna-mulk",
+    category: "evening",
+    arabic: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَٰذِهِ اللَّيْلَةِ فَتْحَهَا وَنَصْرَهَا وَنُورَهَا وَبَرَكَتَهَا وَهُدَاهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهَا وَشَرِّ مَا بَعْدَهَا",
+    transliteration: "Amsayna wa amsal-mulku lillahi Rabbil-alamin, Allahumma inni as'aluka khayra hadhihil-laylati fathaha wa nasraha wa nuraha wa barakataha wa hudaha, wa a'udhu bika min sharri ma fiha wa sharri ma ba'daha",
+    meaning: {
+      en: "Entering the evening affirming dominion belongs to Allah, Lord of the worlds, asking for the night's goodness, opening, victory, light, blessing, and guidance, and seeking refuge from its evil.",
+      ar: "استقبال المساء بالإقرار بأن الملك لله رب العالمين وسؤال خير هذه الليلة وفتحها ونصرها ونورها وبركتها وهداها والاستعاذة من شرها.",
+    },
+    target: 1,
+    source: {
+      en: "Sunan Abi Dawud (Chain debated among scholars)",
+      ar: "سنن أبي داود (في سنده كلام لأهل العلم)",
+    },
+  },
+
   // Before Sleep
   {
     id: "sleep-fatimah-subhan",

@@ -238,6 +238,86 @@ describe("ADHKAR_ITEMS catalog & morning expansion integrity", () => {
     expect(resetState.adhkarCounts["morning-tasbih"]).toBe(1);
   });
 
+  it("preserves legacy evening IDs, verifies corrected evening wording and targets, validates Zod persistence, and isolates evening resets", () => {
+    const eveningItems = ADHKAR_ITEMS.filter(
+      (item) => item.category === "evening",
+    );
+    const eveningIds = eveningItems.map((item) => item.id);
+
+    expect(eveningItems.length).toBeGreaterThanOrEqual(11);
+    for (const legacyId of [
+      "evening-tasbih",
+      "evening-protection",
+      "evening-hawqala",
+    ]) {
+      expect(eveningIds).toContain(legacyId);
+    }
+
+    // Regression guards for defects corrected from reference source
+    const amsayna = eveningItems.find(
+      (item) => item.id === "evening-amsayna-mulk",
+    );
+    expect(amsayna?.arabic).toContain("اللَّيْلَةِ");
+    expect(amsayna?.arabic).not.toContain("الْيَوْمِ");
+
+    const yaHayyu = eveningItems.find((item) => item.id === "evening-ya-hayyu");
+    expect(yaHayyu?.arabic).toContain("بِرَحْمَتِكَ");
+    expect(yaHayyu?.arabic).not.toContain("بِرَحْمَتِكِ");
+
+    expect(
+      eveningItems.find((item) => item.id === "evening-tahlil-100")?.target,
+    ).toBe(100);
+
+    let state = createDefaultTasbihState("2026-12-23");
+    state = incrementAdhkarItemCount(
+      state,
+      "after-subhanallah",
+      33,
+      "2026-12-23",
+    ).state;
+
+    // Single-target clamping on evening-amsayna-mulk
+    const first = incrementAdhkarItemCount(
+      state,
+      "evening-amsayna-mulk",
+      1,
+      "2026-12-23",
+    );
+    expect(first.reachedTarget).toBe(true);
+    const repeat = incrementAdhkarItemCount(
+      first.state,
+      "evening-amsayna-mulk",
+      1,
+      "2026-12-23",
+    );
+    expect(repeat.reachedTarget).toBe(false);
+    expect(repeat.state.adhkarCounts["evening-amsayna-mulk"]).toBe(1);
+
+    // Populate all evening IDs and confirm Zod persistence accepts the full map
+    state = repeat.state;
+    for (const item of eveningItems) {
+      state = incrementAdhkarItemCount(
+        state,
+        item.id,
+        item.target,
+        "2026-12-23",
+      ).state;
+    }
+
+    expect(tasbihStateSchema.safeParse(state).success).toBe(true);
+
+    // Resetting evening clears all evening counts without touching after-subhanallah
+    const resetState = resetAdhkarCategoryCounts(
+      state,
+      eveningIds,
+      "2026-12-23",
+    );
+    for (const id of eveningIds) {
+      expect(resetState.adhkarCounts[id]).toBeUndefined();
+    }
+    expect(resetState.adhkarCounts["after-subhanallah"]).toBe(1);
+  });
+
   it("ensures every catalog entry has a valid category, unique ID, verified bilingual fields, and no per-category Arabic duplicates", () => {
     expect(ADHKAR_ITEMS.length).toBeGreaterThan(0);
     expect(morningItems.length).toBeGreaterThanOrEqual(10);
