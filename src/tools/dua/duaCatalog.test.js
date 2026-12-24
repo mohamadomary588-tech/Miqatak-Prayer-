@@ -81,4 +81,22 @@ describe("Comprehensive Duas catalog & allowlist integrity", () => {
       }
     }
   });
+
+  it("locks exact 45 sequential Quranic Duas with verified provenance and Surah/Ayah citations", () => {
+    const quranItems = DUA_BY_CATEGORY.quran;
+    expect(quranItems).toHaveLength(45);
+
+    quranItems.forEach((item, index) => {
+      const expectedId = `dua-quran-${String(index + 1).padStart(2, "0")}`;
+      expect(item.id).toBe(expectedId);
+      expect(item.provenanceType).toBe("quran");
+      expect(item.repeat).toBeNull();
+      expect(item.source.en).toMatch(
+        /^Surah .+ — Ayahs? \d+(?:–\d+)? \(\d+:\d+(?:–\d+)?\)$/,
+      );
+      expect(item.source.ar).toMatch(
+        /^سورة .+ — (?:الآية \d+|(?:الآيتان|الآيات) \d+–\d+)$/,
+      );
+    });
+  });
 });
