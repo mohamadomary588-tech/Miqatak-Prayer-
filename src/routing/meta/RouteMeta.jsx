@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useLocation } from "react-router";
 import { useSelector } from "react-redux";
 import { useTranslation } from "@brain/i18n/useTranslation.js";
+import { DUA_CATEGORIES } from "@brain/data/dua/categories.js";
 
 const SITE_ORIGIN = "https://miqatak-prayer.vercel.app";
 
@@ -41,6 +42,19 @@ const ROUTE_META = {
       ar: "عدّاد تسبيح رقمي هادئ مع أذكار الصباح والمساء المأثورة وإمكانية إضافة أذكار مخصّصة بحفظ محلي على جهازك.",
     },
   },
+  "/tools/dua": {
+    titleKey: "nav.tools.dua",
+    description: {
+      en: "Comprehensive Islamic supplications organized into five dedicated collections: Quranic, Ramadan, Travel, Friday, and Healing Duas.",
+      ar: "الأدعية الشاملة الموثّقة موزّعة في خمسة أقسام مخصّصة: أدعية من القرآن الكريم، وأدعية رمضان، وأدعية السفر، وأدعية يوم الجمعة، وأدعية الشفاء والمرض.",
+    },
+  },
+  ...Object.fromEntries(
+    DUA_CATEGORIES.map((cat) => [
+      `/tools/dua/${cat.slug}`,
+      { titleKey: cat.titleKey, description: cat.metaDescription },
+    ]),
+  ),
   "/tools/sunnah": {
     titleKey: "nav.tools.sunnah",
     description: {
