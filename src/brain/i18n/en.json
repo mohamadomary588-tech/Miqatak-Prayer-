@@ -29,7 +29,6 @@
     "offlineFallback": "Worldwide search unavailable — showing saved cities.",
     "typeMoreHint": "Type at least 2 letters to search cities & states worldwide."
   },
-
   "nav": {
     "prayerTimes": "Prayer Times",
     "islamicCalendar": "Islamic Calendar",
@@ -44,7 +43,9 @@
       "sunnah": "Sunnah & Midnight Times",
       "sunnahDesc": "Middle & last third of the night",
       "timetable": "Monthly Timetable",
-      "timetableDesc": "Full Hijri & Gregorian schedule"
+      "timetableDesc": "Full Hijri & Gregorian schedule",
+      "dua": "Comprehensive Duas",
+      "duaDesc": "Quranic, Ramadan, travel, Friday & healing duas"
     },
     "talk": {
       "contact": "Contact & Feedback",
@@ -265,7 +266,6 @@
       "rangeHint": "Supported range: 1940–2075 CE (1360–1497 AH)."
     }
   },
-
   "timetablePage": {
     "eyebrow": "Monthly Prayer Timetable",
     "monthNavLabel": "Timetable month navigation",
@@ -578,7 +578,7 @@
       }
     }
   },
-    "supportCommon": {
+  "supportCommon": {
     "quickNav": {
       "contact": "Contact & Feedback",
       "reportTiming": "Report Timing Issue",
@@ -857,6 +857,83 @@
       "reportBtn": "Report Timing Discrepancy",
       "contactBtn": "Contact & Feedback"
     }
+  },
+  "duaPage": {
+    "eyebrow": "Supplications & Remembrance",
+    "title": "Comprehensive Duas",
+    "subtitle": "Curated Quranic and Prophetic supplications organized into five dedicated collections for daily life and sacred occasions.",
+    "stats": {
+      "sections": "Sections",
+      "totalDuas": "Verified Duas",
+      "inSection": "Duas in Section"
+    },
+    "hub": {
+      "sectionsHeading": "Choose a Supplication Collection",
+      "sectionsSubtitle": "Each collection opens its own dedicated, distraction-free reading page.",
+      "openSection": "Open collection",
+      "duaCountOne": "1 dua",
+      "duaCountTwo": "2 duas",
+      "duaCountFew": "duas",
+      "duaCountMany": "duas",
+      "comingSoonBadge": "Curating soon"
+    },
+    "breadcrumb": {
+      "hub": "Comprehensive Duas",
+      "ariaLabel": "Supplications breadcrumb"
+    },
+    "nav": {
+      "backToHub": "All Collections",
+      "switcherLabel": "Switch supplication collection"
+    },
+    "controls": {
+      "showTranslit": "Transliteration"
+    },
+    "card": {
+      "provenance": {
+        "quran": "Holy Quran",
+        "hadith": "Prophetic Sunnah",
+        "general": "General Supplication"
+      },
+      "repeatPrefix": "Recite",
+      "repeatTimesFew": "times",
+      "repeatTimesMany": "times",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Copy unavailable",
+      "copyAriaPrefix": "Copy supplication"
+    },
+    "empty": {
+      "title": "Supplications Being Prepared",
+      "desc": "Verified supplications for this collection are being added carefully with full Arabic diacritics and clear source references.",
+      "backToHub": "Return to Comprehensive Duas"
+    },
+    "integrityNote": "Quranic verses are displayed in distinct script with Surah and Ayah citations; Prophetic and general supplications are labeled transparently by source.",
+    "categories": {
+      "quran": {
+        "title": "Duas from Al-Quran",
+        "shortTitle": "Quran",
+        "desc": "Supplications revealed in the Noble Quran with verified Surah and Ayah references."
+      },
+      "ramadan": {
+        "title": "Ramadan Duas",
+        "shortTitle": "Ramadan",
+        "desc": "Supplications for fasting, breaking the fast, Laylat al-Qadr, and the blessed nights of Ramadan."
+      },
+      "travel": {
+        "title": "Traveling Duas",
+        "shortTitle": "Travel",
+        "desc": "Supplications for departing on a journey, boarding, returning safely, and bidding farewell."
+      },
+      "friday": {
+        "title": "Friday Duas",
+        "shortTitle": "Friday",
+        "desc": "Blessed supplications and prayers for the best day of the week and the Hour of Acceptance."
+      },
+      "healing": {
+        "title": "Duas to Cure the Sick",
+        "shortTitle": "Healing",
+        "desc": "Prophetic Ruqyah and supplications asking Allah for healing, relief from pain, and complete recovery."
+      }
+    }
   }
-
 }
