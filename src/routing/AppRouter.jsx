@@ -32,6 +32,18 @@ const TasbihAdhkarPage = lazy(() =>
   })),
 );
 
+const ComprehensiveDuasPage = lazy(() =>
+  import("./pages/ComprehensiveDuasPage.jsx").then((mod) => ({
+    default: mod.ComprehensiveDuasPage,
+  })),
+);
+
+const DuaCategoryPage = lazy(() =>
+  import("./pages/DuaCategoryPage.jsx").then((mod) => ({
+    default: mod.DuaCategoryPage,
+  })),
+);
+
 const SunnahTimesPage = lazy(() =>
   import("./pages/SunnahTimesPage.jsx").then((mod) => ({
     default: mod.SunnahTimesPage,
@@ -196,6 +208,24 @@ export function AppRouter() {
           }
         />
       </Route>
+
+        <Route
+          path="tools/dua"
+          element={
+            <LazyRoute>
+              <ComprehensiveDuasPage />
+            </LazyRoute>
+          }
+        />
+
+        <Route
+          path="tools/dua/:categoryId"
+          element={
+            <LazyRoute>
+              <DuaCategoryPage />
+            </LazyRoute>
+          }
+        />
     </Routes>
   );
 }

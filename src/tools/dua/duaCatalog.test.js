@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import {
+  ALL_DUAS,
+  DUA_BY_CATEGORY,
+  DUA_CATEGORIES,
+  DUA_CATEGORY_IDS,
+  getDuaCategory,
+  getDuasForCategory,
+  isValidDuaCategory,
+} from "@brain/data/dua/index.js";
+import {
+  duaCategorySchema,
+  duaItemSchema,
+  normalizeArabicKey,
+} from "./duaSchema.js";
+
+describe("Comprehensive Duas catalog & allowlist integrity", () => {
+  it("defines exactly the 5 ordered categories and validates every category contract", () => {
+    expect(DUA_CATEGORY_IDS).toEqual([
+      "quran",
+      "ramadan",
+      "travel",
+      "friday",
+      "healing",
+    ]);
+    expect(DUA_CATEGORIES).toHaveLength(5);
+
+    for (const category of DUA_CATEGORIES) {
+      const parsed = duaCategorySchema.safeParse(category);
+      expect(parsed.success).toBe(true);
+      expect(category.id).toBe(category.slug);
+    }
+  });
+
+  it("enforces strict prototype-safe category allowlist lookups", () => {
+    for (const slug of DUA_CATEGORY_IDS) {
+      expect(isValidDuaCategory(slug)).toBe(true);
+      expect(getDuaCategory(slug)?.slug).toBe(slug);
+      expect(Array.isArray(getDuasForCategory(slug))).toBe(true);
+    }
+
+    for (const invalid of [
+      "unknown",
+      "constructor",
+      "toString",
+      "__proto__",
+      "valueOf",
+      "",
+      null,
+      undefined,
+    ]) {
+      expect(isValidDuaCategory(invalid)).toBe(false);
+      expect(getDuaCategory(invalid)).toBeNull();
+      expect(getDuasForCategory(invalid)).toEqual([]);
+    }
+  });
+
+  it("keeps ALL_DUAS synchronized with DUA_BY_CATEGORY and validates every populated entry", () => {
+    const combinedCount = DUA_CATEGORY_IDS.reduce(
+      (sum, slug) => sum + DUA_BY_CATEGORY[slug].length,
+      0,
+    );
+    expect(ALL_DUAS).toHaveLength(combinedCount);
+
+    const globalIds = new Set();
+
+    for (const slug of DUA_CATEGORY_IDS) {
+      const seenArabic = new Set();
+      for (const item of DUA_BY_CATEGORY[slug]) {
+        const parsed = duaItemSchema.safeParse(item);
+        expect(parsed.success).toBe(true);
+        expect(item.category).toBe(slug);
+
+        expect(globalIds.has(item.id)).toBe(false);
+        globalIds.add(item.id);
+
+        const normalizedArabic = normalizeArabicKey(item.arabic);
+        expect(normalizedArabic.length).toBeGreaterThan(0);
+        expect(seenArabic.has(normalizedArabic)).toBe(false);
+        seenArabic.add(normalizedArabic);
+      }
+    }
+  });
+});

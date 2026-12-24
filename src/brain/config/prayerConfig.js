@@ -25,6 +25,7 @@ export const PRIMARY_NAV_LINKS = [
 export const TOOLS_DROPDOWN_LINKS = [
   { id: 'qibla', to: '/tools/qibla', labelKey: 'nav.tools.qibla', descKey: 'nav.tools.qiblaDesc' },
   { id: 'tasbih', to: '/tools/tasbih', labelKey: 'nav.tools.tasbih', descKey: 'nav.tools.tasbihDesc' },
+  { id: 'dua', to: '/tools/dua', labelKey: 'nav.tools.dua', descKey: 'nav.tools.duaDesc' },
   { id: 'sunnah', to: '/tools/sunnah', labelKey: 'nav.tools.sunnah', descKey: 'nav.tools.sunnahDesc' },
   { id: 'timetable', to: '/tools/timetable', labelKey: 'nav.tools.timetable', descKey: 'nav.tools.timetableDesc' },
 ];

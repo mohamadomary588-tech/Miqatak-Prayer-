@@ -2,6 +2,7 @@ import { Link, NavLink, useLocation } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   AlertTriangle,
+  BookOpenCheck,
   CalendarDays,
   ChevronDown,
   Compass,
@@ -23,6 +24,7 @@ import { DisclosureDropdown } from '@ui/primitives/DisclosureDropdown.jsx';
 const TOOL_ICONS = {
   qibla: Compass,
   tasbih: Sparkles,
+  dua: BookOpenCheck,
   sunnah: MoonStar,
   timetable: CalendarDays,
 };
@@ -109,7 +111,7 @@ export function NavbarPrimaryBar() {
                 <ul className="space-y-1">
                   {TOOLS_DROPDOWN_LINKS.map((item) => {
                     const Icon = TOOL_ICONS[item.id];
-                    const active = pathname === item.to;
+                    const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
                     return (
                       <li key={item.id}>
                         <Link
