@@ -1,17 +1,19 @@
 # Miqatak | ميقاتك
 
-> Bilingual (English LTR / Arabic RTL) Islamic prayer times, Al-Quran reader, and devotional tools web application with client-side astronomical precision across worldwide cities and states.
+> Bilingual (English LTR / Arabic RTL) Islamic prayer times, Al-Quran reader, Comprehensive Duas library, and devotional tools web application with client-side astronomical precision across worldwide cities and states.
 
 ## Core Capabilities
 - Real-time multi-timezone prayer calculations computed locally via the open-source Adhan astronomical library with high-latitude rules and automatic regional calculation-authority mapping.
 - Worldwide country, state/governorate, and city search via Open-Meteo Geocoding with verified IANA timezones, plus optional opt-in reverse lookup via BigDataCloud.
-- Configurable calculation authorities (Auto by City Authority, Muslim World League, Umm Al-Qura, Egyptian General Authority, Karachi, ISNA, Dubai, Kuwait, Qatar, MUIS Singapore, Turkey Diyanet) and Asr juristic schools (Shafi'i / Maliki / Hanbali 1x shadow vs. Hanafi 2x shadow).
+- Configurable regional calculation authorities (MWL, Umm al-Qura, Egyptian, Karachi, ISNA, Dubai, Kuwait, Qatar, MUIS Singapore, Turkey Diyanet) and Asr juristic schools (Shafi'i / Maliki / Hanbali 1x shadow vs. Hanafi 2x shadow).
 - Verified Al-Quran Reader fetching Uthmani Arabic script (`quran-uthmani`) and optional Saheeh International English translation (`en.sahih`) via AlQuran Cloud with runtime Zod schema and verse-alignment verification.
+- Comprehensive Duas Library containing 119 bilingual entries across 5 categories (Al-Quran, Ramadan, Travel, Friday, and Healing) with Arabic diacritics, toggleable transliteration, English and Arabic meanings, and explicit provenance classification (Quranic, Prophetic Sunnah, or General Supplication).
 - Privacy-first local state: saved cities, preferences, Tasbih progress, and Quran bookmarks persist strictly in browser `localStorage` with Zod validation, zero accounts, and zero tracking cookies.
 
 ## Religious & Methodological Transparency
 - Astronomical prayer times may differ by 1-5 minutes from a local mosque due to elevation, refraction, or official precautionary margins (Ihtiyat); users should follow their local mosque or recognized religious authority.
 - Calculated Hijri dates may differ by +/-1 day from local crescent moon (Hilal) sightings for Ramadan, Eid, and Arafah.
+- Supplications in the Comprehensive Duas Library explicitly distinguish immutable Quranic verses, cited Prophetic Hadiths (with authenticity grading disclosed where applicable), and general devotional supplications.
 - Miqatak provides informational timings and verified textual tools only and does not issue binding religious rulings (fatwas).
 
 ## Primary Routes
@@ -20,6 +22,12 @@
 - [Al-Quran](https://miqatak-prayer.vercel.app/quran): 114-Surah verified Uthmani reader (`quran-uthmani`) with optional English translation (`en.sahih`), Mushaf Flow mode, and local bookmarks.
 - [Qibla Compass](https://miqatak-prayer.vercel.app/tools/qibla): Great-circle bearing to the Sacred Kaaba (21.4225 N, 39.8262 E) with live compass and manual dial fallback.
 - [Digital Tasbih & Adhkar](https://miqatak-prayer.vercel.app/tools/tasbih): Daily remembrance counter with cited Prophetic Adhkar checklists and user-created custom Dhikr.
+- [Comprehensive Duas Library](https://miqatak-prayer.vercel.app/tools/dua): 119 bilingual supplications across 5 curated categories with verified citations and provenance badges.
+  - [Duas from Al-Quran](https://miqatak-prayer.vercel.app/tools/dua/quran): 45 verified Quranic supplications with Surah:Ayah citations.
+  - [Ramadan Duas](https://miqatak-prayer.vercel.app/tools/dua/ramadan): 30 daily Ramadan devotional supplications.
+  - [Traveling Duas](https://miqatak-prayer.vercel.app/tools/dua/travel): 10 verified Sahih Sunnah & Quranic traveling supplications.
+  - [Friday Duas](https://miqatak-prayer.vercel.app/tools/dua/friday): 10 Friday devotional supplications and verified Sahih Prophetic additions.
+  - [Duas to Cure the Sick](https://miqatak-prayer.vercel.app/tools/dua/healing): 24 healing and Ruqyah supplications with verified Quranic/Hadith provenance and grading disclosures.
 - [Sunnah & Midnight Times](https://miqatak-prayer.vercel.app/tools/sunnah): Maghrib-to-Fajr Islamic midnight, last third of the night, and prohibited prayer windows.
 - [Monthly Timetable](https://miqatak-prayer.vercel.app/tools/timetable): Full monthly prayer schedule with clean export/print readability.
 - [About & Methodology](https://miqatak-prayer.vercel.app/about): Calculation authority presets, astronomical formulas, verified Quran provenance, and privacy disclosures.

@@ -2,10 +2,10 @@
 
 # Miqatak | ميقاتك
 
-**Privacy-first, bilingual (EN / AR RTL) Islamic prayer times, verified Uthmani Al-Quran reader, Qibla compass, Hijri calendar, and Sunnah night windows — engineered as a zero-backend, production-hardened SPA.**
+**Privacy-first, bilingual (EN / AR RTL) Islamic prayer times, verified Uthmani Al-Quran reader, 119-entry Comprehensive Duas library, Qibla compass, Hijri calendar, and Sunnah night windows — engineered as a zero-backend, production-hardened SPA.**
 
 [![Live Production](https://img.shields.io/badge/Live-miqatak--prayer.vercel.app-0B3B38?style=for-the-badge&logo=vercel&logoColor=2DD4BF)](https://miqatak-prayer.vercel.app/)
-[![Release](https://img.shields.io/badge/Release-v1.0.1-2DD4BF?style=for-the-badge&logo=github&logoColor=041312)](https://github.com/mohamadomary588-tech/Miqatak-Prayer-/releases)
+[![Release](https://img.shields.io/badge/Release-v1.2.0-2DD4BF?style=for-the-badge&logo=github&logoColor=041312)](https://github.com/mohamadomary588-tech/Miqatak-Prayer-/releases)
 [![React 19](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
@@ -22,7 +22,7 @@
 **Miqatak** is built around three non-negotiable engineering principles:
 
 1. **Zero-Tracking Local Computation:** All astronomical prayer times, Qibla bearings, Hijri dates, and night-phase intervals are computed directly on the user's device. There is no backend database, no authentication wall, and zero analytics telemetry.
-2. **Religious & Scholarly Integrity:** Quranic text is rendered strictly unmodified from verified Uthmani script payloads; juristic differences (such as Majority `1×` vs. Hanafi `2×` Asr shadow rules, *dhawat al-asbab* prohibited prayer windows, and local *Hilal* moon-sighting variance) are disclosed transparently rather than hidden.
+2. **Religious & Scholarly Integrity:** Quranic text is rendered strictly unmodified from verified Uthmani script payloads; supplications explicitly separate Quranic verses, cited Prophetic Hadiths (with authenticity grading disclosed where applicable), and general devotional prayers; and juristic differences (such as Majority `1×` vs. Hanafi `2×` Asr shadow rules, *dhawat al-asbab* prohibited prayer windows, and local *Hilal* moon-sighting variance) are disclosed transparently rather than hidden.
 3. **Production Security & Infrastructure Parity:** Strict HTTP security headers, CSP-safe runtime validation, automated CI/CD release gates, and a hardened multi-stage Docker/Nginx container mirror Vercel edge rules 1:1 for zero platform lock-in.
 
 ---
@@ -33,6 +33,7 @@
 | :--- | :--- | :--- |
 | **Prayer Times Hero** | `/` | Client-side astronomical engine (`adhan`), drift-free `useLiveClock`, isolated next-prayer countdown, auto-mapped regional calculation authorities (MWL, Umm al-Qura, Egyptian, Karachi, ISNA, Dubai, Kuwait, Qatar, MUIS, Diyanet), high-latitude adjustments, opt-in GPS lookup, Sunnah timeline, and Qibla mini-dial. |
 | **Al-Quran Reader** | `/quran` | All 114 Surahs via AlQuran Cloud (`quran-uthmani` & `en.sahih` translation of meanings), Verse Cards & Mushaf Flow layouts, fetch deduplication, on-demand `Amiri` calligraphy loading, strict Bismillah rules (Al-Fatihah, At-Tawbah, 27:30), and up to 50 Zod-validated local bookmarks. |
+| **Comprehensive Duas Library** | `/tools/dua` (`/quran`, `/ramadan`, `/travel`, `/friday`, `/healing`) | **119 curated bilingual supplications** across 5 isolated category modules (45 Quranic, 30 Ramadan, 10 Travel, 10 Friday, 24 Healing) with prototype-safe allowlist routing, distinct Quran/Hadith/General provenance badges, toggleable transliteration, verified Sunnah repeat indicators, and Vitest + Zod catalog regression tests. |
 | **Hijri & Gregorian Calendar** | `/calendar` | Dual monthly calendar with day-level prayer inspector, key Islamic observances, Gregorian-to-Hijri converter, adjustable day offset, and explicit local crescent-sighting guidance. |
 | **Qibla Compass** | `/tools/qibla` | Spherical great-circle bearing toward the Kaaba (`21.4225° N, 39.8262° E`), circular sensor smoothing, iOS/Android/desktop permission state machine, and manual true-north alignment dial. |
 | **Sunnah Night Windows** | `/tools/sunnah` | Pre-Fajr night anchoring, live phase countdown, proportional Maghrib-to-Fajr timeline (Islamic midnight & last third), and prohibited prayer windows with scholarly disclosures. |
@@ -62,14 +63,11 @@ miqatak/
 │   ├── verify-domain.mjs     # Release gate preventing stale/mismatched canonical URLs
 │   └── verify-i18n.mjs       # Release gate enforcing EN/AR translation key parity
 └── src/
-    ├── brain/                # Redux Toolkit slices, memoized selectors & Zod persistence
+    ├── brain/                # Redux Toolkit slices, modular Dua catalogs & Zod persistence
     ├── routing/              # Lazy route boundaries, RouteMeta SEO/JSON-LD & guards
-    ├── tools/                # Pure astronomical, Qibla, Hijri, Quran & geocoding engines
+    ├── tools/                # Pure astronomical, Qibla, Hijri, Quran, Dua & geocoding engines
     └── ui/                   # Design tokens, WCAG AAA primitives, shell & feature widgets
-
-### Part 3 of 3 — Tech Stack, Quality Gates, Local/Docker Run & Copyright
-
-```markdown
+```
 
 ---
 
@@ -97,3 +95,10 @@ npm run dev
 
 # 3. Run full release quality gate (ESLint + domain/i18n checks + Vitest + production build)
 npm run check
+```
+
+---
+
+## License
+
+Released under the terms in [LICENSE](./LICENSE).
