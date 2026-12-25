@@ -7,7 +7,7 @@ export const QURAN_DUAS_BATCH_1 = [
     provenanceType: "quran",
     // Source: https://quran.com/2/126 (Supplication excerpt only — matches screenshot 01)
     arabic:
-      "إِبْرَٰهِـۧمُ رَبِّ ٱجْعَلْ هَـٰذَا بَلَدًا ءَامِنًا وَٱرْزُقْ أَهْلَهُۥ مِنَ ٱلثَّمَرَٰتِ مَنْ ءَامَنَ مِنْهُم بِٱللَّهِ وَٱلْيَوْمِ ٱلْـَٔاخِرِ ۖ",
+      " رَبِّ ٱجْعَلْ هَـٰذَا بَلَدًا ءَامِنًا وَٱرْزُقْ أَهْلَهُۥ مِنَ ٱلثَّمَرَٰتِ مَنْ ءَامَنَ مِنْهُم بِٱللَّهِ وَٱلْيَوْمِ ٱلْـَٔاخِرِ ۖ",
     transliteration:
       "Rabbij'al hadha baladan aminan warzuq ahlahu minat-thamarati man amana minhum billahi wal-yawmil-akhir",
     meaning: {
