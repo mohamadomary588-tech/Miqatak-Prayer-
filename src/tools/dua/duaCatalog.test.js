@@ -127,4 +127,16 @@ describe("Comprehensive Duas catalog & allowlist integrity", () => {
       expect(item.provenanceType).toBe(index === 1 ? "quran" : "hadith");
     });
   });
+
+  it("locks exact 10 sequential Friday Duas with transparent general & Sahih Hadith provenance", () => {
+    const fridayItems = DUA_BY_CATEGORY.friday;
+    expect(fridayItems).toHaveLength(10);
+
+    fridayItems.forEach((item, index) => {
+      const expectedId = `dua-friday-${String(index + 1).padStart(2, "0")}`;
+      expect(item.id).toBe(expectedId);
+      expect(item.repeat).toBeNull();
+      expect(item.provenanceType).toBe(index < 4 ? "general" : "hadith");
+    });
+  });
 });
