@@ -102,7 +102,7 @@ export const QURAN_DUAS_BATCH_2 = [
     provenanceType: "quran",
     // Source: https://quran.com/7/126 (Supplication excerpt only — matches screenshot 16)
     arabic:
-      "رَبِّنَا لَمَّا جَآءَتْنَا ۚ رَبَّنَآ أَفْرِغْ عَلَيْنَا صَبْرًا وَتَوَفَّنَا مُسْلِمِينَ",
+      "   ۚ رَبَّنَآ أَفْرِغْ عَلَيْنَا صَبْرًا وَتَوَفَّنَا مُسْلِمِينَ",
     transliteration: "Rabbana afrigh 'alayna sabran wa tawaffana muslimin",
     meaning: {
       en: "Our Lord, pour upon us patience and let us die as Muslims [in submission to You].",
