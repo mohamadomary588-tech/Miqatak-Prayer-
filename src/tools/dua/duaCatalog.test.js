@@ -115,4 +115,16 @@ describe("Comprehensive Duas catalog & allowlist integrity", () => {
       expect(item.source.ar).toMatch(/^اليوم .+ من رمضان — دعاء عام$/);
     });
   });
+
+  it("locks exact 10 sequential Traveling Duas with verified Quranic & Sahih Hadith provenance", () => {
+    const travelItems = DUA_BY_CATEGORY.travel;
+    expect(travelItems).toHaveLength(10);
+
+    travelItems.forEach((item, index) => {
+      const expectedId = `dua-travel-${String(index + 1).padStart(2, "0")}`;
+      expect(item.id).toBe(expectedId);
+      expect(item.repeat).toBeNull();
+      expect(item.provenanceType).toBe(index === 1 ? "quran" : "hadith");
+    });
+  });
 });
