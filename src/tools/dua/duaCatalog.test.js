@@ -99,4 +99,20 @@ describe("Comprehensive Duas catalog & allowlist integrity", () => {
       );
     });
   });
+
+  it("locks exact 30 sequential Ramadan Duas with transparent general provenance", () => {
+    const ramadanItems = DUA_BY_CATEGORY.ramadan;
+    expect(ramadanItems).toHaveLength(30);
+
+    ramadanItems.forEach((item, index) => {
+      const expectedId = `dua-ramadan-${String(index + 1).padStart(2, "0")}`;
+      expect(item.id).toBe(expectedId);
+      expect(item.provenanceType).toBe("general");
+      expect(item.repeat).toBeNull();
+      expect(item.source.en).toMatch(
+        new RegExp(`^Day ${index + 1} of Ramadan — General Supplication$`),
+      );
+      expect(item.source.ar).toMatch(/^اليوم .+ من رمضان — دعاء عام$/);
+    });
+  });
 });
