@@ -42,7 +42,7 @@ export const HEALING_DUAS_BATCH_3 = [
     category: "healing",
     provenanceType: "hadith",
     // Source: https://sunnah.com/abudawud:3892 (Ruqyah for pain — graded Da'if by Al-Albani)
-    arabic: "رَبُّنَا اللَّهُ الَّذِي فِي السَّمَاءِ تَقَدَّسَ اسْمُكَ أَمْرُكَ فِي السَّمَاءِ وَالأَرْضِ كَمَا رَحْمَتُكَ فِي السَّمَاءِ فَاجْعَلْ رَحْمَتَكَ فِي الأَرْضِ اغْفِرْ لَنَا حُوبَنَا وَخَطَايَانَا أَنْتَ رَبُّ الطَّيِّبِينَ أَنْزِلْ رَحْمَةً مِنْ رَحْمَتِكَ وَشِفَاءً مِنْ شِفَائِكَ عَلَى هَذَا الْوَجَعِ فَيَبْرَأُ ",
+    arabic: "رَبُّنَا اللَّهُ الَّذِي فِي السَّمَاءِ تَقَدَّسَ اسْمُكَ أَمْرُكَ فِي السَّمَاءِ وَالأَرْضِ كَمَا رَحْمَتُكَ فِي السَّمَاءِ فَاجْعَلْ رَحْمَتَكَ فِي الأَرْضِ اغْفِرْ لَنَا ذنوبَنَا وَخَطَايَانَا أَنْتَ رَبُّ الطَّيِّبِينَ أَنْزِلْ رَحْمَةً مِنْ رَحْمَتِكَ وَشِفَاءً مِنْ شِفَائِكَ عَلَى هَذَا الْوَجَعِ فَيَبْرَأُ ",
     transliteration:
       "Rabbunallahul-ladhi fis-sama'i taqaddasasmuka, amruka fis-sama'i wal-ardi kama rahmatuka fis-sama'i faj'al rahmataka fil-ard, ighfir lana hubana wa khatayana Anta Rabbut-tayyibin, anzil rahmatan min rahmatika wa shifa'an min shifa'ika 'ala hadhal-waja'",
     meaning: {
