@@ -1,3 +1,4 @@
-// Friday Duas (category: 'friday')
-// Schema contract: { id, category, provenanceType, arabic, transliteration, meaning: { en, ar }, source: { en, ar }, repeat }
-export const FRIDAY_DUAS = [];
+import { FRIDAY_DUAS_BATCH_1 } from "./friday/batch1.js";
+
+// Friday Duas (category: 'friday' — complete 10 entries)
+export const FRIDAY_DUAS = [...FRIDAY_DUAS_BATCH_1];
