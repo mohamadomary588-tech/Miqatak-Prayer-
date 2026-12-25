@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://miqatak-prayer.vercel.app/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://miqatak-prayer.vercel.app/calendar</loc>
@@ -19,6 +19,30 @@
   <url>
     <loc>https://miqatak-prayer.vercel.app/tools/tasbih</loc>
     <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://miqatak-prayer.vercel.app/tools/dua</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://miqatak-prayer.vercel.app/tools/dua/quran</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://miqatak-prayer.vercel.app/tools/dua/ramadan</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://miqatak-prayer.vercel.app/tools/dua/travel</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://miqatak-prayer.vercel.app/tools/dua/friday</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://miqatak-prayer.vercel.app/tools/dua/healing</loc>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://miqatak-prayer.vercel.app/tools/sunnah</loc>
