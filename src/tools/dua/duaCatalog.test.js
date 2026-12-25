@@ -139,4 +139,22 @@ describe("Comprehensive Duas catalog & allowlist integrity", () => {
       expect(item.provenanceType).toBe(index < 4 ? "general" : "hadith");
     });
   });
+
+  it("locks exact 24 sequential Healing Duas with verified provenance and Sunnah repeat counts", () => {
+    const healingItems = DUA_BY_CATEGORY.healing;
+    expect(healingItems).toHaveLength(24);
+    expect(ALL_DUAS).toHaveLength(119);
+
+    healingItems.forEach((item, index) => {
+      const expectedId = `dua-healing-${String(index + 1).padStart(2, "0")}`;
+      expect(item.id).toBe(expectedId);
+      expect(item.repeat).toBe(index === 3 ? 7 : null);
+    });
+
+    expect(healingItems[3].provenanceType).toBe("hadith");
+    expect(healingItems[4].provenanceType).toBe("quran");
+    expect(healingItems[9].provenanceType).toBe("hadith");
+    expect(healingItems[21].provenanceType).toBe("quran");
+    expect(healingItems[22].provenanceType).toBe("hadith");
+  });
 });
