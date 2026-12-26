@@ -1,5 +1,5 @@
 import { CALCULATION_SETTING_IDS, MADHAB_IDS } from '@tools/schemas/stateSchemas.js';
-export const APP_VERSION = import.meta.env?.DEV ? 'v1.2.0-dev' : 'v1.2.0';
+export const APP_VERSION = import.meta.env?.DEV ? 'v1.3.0-dev' : 'v1.3.0';
 
 export const APP_STORAGE_KEYS = {
   preferences: 'miqatak:preferences',
