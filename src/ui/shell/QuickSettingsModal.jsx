@@ -1,7 +1,14 @@
-import { useCallback, useId, useRef } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { CalendarDays, Check, Clock, SlidersHorizontal, X } from 'lucide-react';
+import {
+  BellRing,
+  CalendarDays,
+  Check,
+  Clock,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
 import { CALCULATION_METHODS, MADHABS } from '@brain/config/prayerConfig.js';
 import { useTranslation } from '@brain/i18n/useTranslation.js';
 import {
@@ -11,8 +18,10 @@ import {
   setTimeFormat,
 } from '@brain/store/slices/preferencesSlice.js';
 import { closeSettingsModal } from '@brain/store/slices/uiSlice.js';
+import { adhanAudioEngine } from '@tools/adhan/audioEngine.js';
 import { HIJRI_OFFSETS } from '@tools/schemas/stateSchemas.js';
 import { useOverlayBehavior } from '@ui/primitives/useOverlayBehavior.js';
+import { AdhanSettingsPanel } from '@ui/widgets/adhan/AdhanSettingsPanel.jsx';
 
 export function QuickSettingsModal() {
   const dispatch = useDispatch();
@@ -24,14 +33,33 @@ export function QuickSettingsModal() {
   const timeFormat = useSelector((state) => state.preferences.timeFormat);
   const hijriOffset = useSelector((state) => state.preferences.hijriOffset);
 
+  const [activeTab, setActiveTab] = useState('calculation');
+
   const titleId = useId();
   const descId = useId();
   const panelRef = useRef(null);
   const closeBtnRef = useRef(null);
 
+  const stopPreviewIfRunning = useCallback(() => {
+    if (adhanAudioEngine.getSnapshot().mode === 'preview') {
+      adhanAudioEngine.stop();
+    }
+  }, []);
+
   const handleClose = useCallback(() => {
+    stopPreviewIfRunning();
     dispatch(closeSettingsModal());
-  }, [dispatch]);
+  }, [dispatch, stopPreviewIfRunning]);
+
+  const handleTabChange = useCallback(
+    (nextTab) => {
+      if (nextTab !== 'adhan') {
+        stopPreviewIfRunning();
+      }
+      setActiveTab(nextTab);
+    },
+    [stopPreviewIfRunning],
+  );
 
   useOverlayBehavior({
     open,
@@ -62,7 +90,7 @@ export function QuickSettingsModal() {
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descId}
-        className="mq-modal-panel relative z-10 flex max-h-[min(90dvh,42rem)] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-border-subtle bg-surface text-ink-primary"
+        className="mq-modal-panel relative z-10 flex max-h-[min(92dvh,46rem)] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-border-subtle bg-surface text-ink-primary"
       >
         <div
           style={{ background: 'var(--mq-nav-top-bg)' }}
@@ -93,124 +121,166 @@ export function QuickSettingsModal() {
           </button>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain p-6">
-          <div>
-            <label
-              htmlFor="mq-calc-method"
-              className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
-            >
-              {t('settings.method')}
-            </label>
-            <select
-              id="mq-calc-method"
-              value={calculationMethod}
-              onChange={(event) => dispatch(setCalculationMethod(event.target.value))}
-              className="h-11 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3.5 text-sm font-medium text-ink-primary transition-colors focus:border-accent-emerald focus:outline-none"
-            >
-              {CALCULATION_METHODS.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {t(m.labelKey)}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div
+          role="tablist"
+          aria-label={t('settings.title')}
+          className="grid grid-cols-2 gap-2 border-b border-border-subtle bg-surface-elevated/60 px-6 py-2.5"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'calculation'}
+            onClick={() => handleTabChange('calculation')}
+            className={`touch-manipulation inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-accent-emerald ${
+              activeTab === 'calculation'
+                ? 'border-accent-emerald bg-accent-emerald/14 text-accent-emerald'
+                : 'border-transparent text-ink-secondary hover:text-ink-primary'
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{t('settings.tabCalculation')}</span>
+          </button>
 
-          <div>
-            <span className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              {t('settings.madhab')}
-            </span>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {MADHABS.map((item) => {
-                const selected = madhab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => dispatch(setMadhab(item.id))}
-                    className={`touch-manipulation flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-start text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-accent-emerald ${
-                      selected
-                        ? 'border-accent-emerald bg-accent-emerald/14 text-accent-emerald'
-                        : 'border-border-subtle bg-surface-elevated text-ink-secondary hover:border-accent-emerald/40 hover:text-ink-primary'
-                    }`}
-                  >
-                    <span className="min-w-0 leading-snug">{t(item.labelKey)}</span>
-                    <span
-                      aria-hidden="true"
-                      className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-                        selected
-                          ? 'border-accent-emerald bg-accent-emerald text-white'
-                          : 'border-border-subtle'
-                      }`}
-                    >
-                      {selected && <Check className="h-2.5 w-2.5" />}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'adhan'}
+            onClick={() => handleTabChange('adhan')}
+            className={`touch-manipulation inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-accent-emerald ${
+              activeTab === 'adhan'
+                ? 'border-accent-emerald bg-accent-emerald/14 text-accent-emerald'
+                : 'border-transparent text-ink-secondary hover:text-ink-primary'
+            }`}
+          >
+            <BellRing className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{t('settings.tabAdhan')}</span>
+          </button>
+        </div>
 
-          <div>
-            <span className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              <Clock className="h-3.5 w-3.5 text-accent-gold" aria-hidden="true" />
-              <span>{t('settings.timeFormat')}</span>
-            </span>
-            <div className="grid grid-cols-2 gap-2.5">
-              {[
-                { id: '12h', label: t('settings.format12h') },
-                { id: '24h', label: t('settings.format24h') },
-              ].map((opt) => {
-                const selected = timeFormat === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => dispatch(setTimeFormat(opt.id))}
-                    className={`touch-manipulation flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-accent-emerald ${
-                      selected
-                        ? 'border-accent-emerald bg-accent-emerald/14 text-accent-emerald'
-                        : 'border-border-subtle bg-surface-elevated text-ink-secondary hover:border-accent-emerald/40 hover:text-ink-primary'
-                    }`}
-                  >
-                    <span>{opt.label}</span>
-                    {selected && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+        <div className="flex-1 overflow-y-auto overscroll-contain p-6">
+          {activeTab === 'calculation' ? (
+            <div className="space-y-5">
+              <div>
+                <label
+                  htmlFor="mq-calc-method"
+                  className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-ink-muted"
+                >
+                  {t('settings.method')}
+                </label>
+                <select
+                  id="mq-calc-method"
+                  value={calculationMethod}
+                  onChange={(event) => dispatch(setCalculationMethod(event.target.value))}
+                  className="h-11 w-full rounded-xl border border-border-subtle bg-surface-elevated px-3.5 text-sm font-medium text-ink-primary transition-colors focus:border-accent-emerald focus:outline-none"
+                >
+                  {CALCULATION_METHODS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {t(m.labelKey)}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-          <div>
-            <span className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              <CalendarDays className="h-3.5 w-3.5 text-accent-emerald" aria-hidden="true" />
-              <span>{t('settings.hijriOffset')}</span>
-            </span>
-            <p className="mb-2.5 text-xs text-ink-muted">{t('settings.hijriOffsetHint')}</p>
-            <div className="grid grid-cols-5 gap-2">
-              {HIJRI_OFFSETS.map((offset) => {
-                const selected = hijriOffset === offset;
-                const display = offset > 0 ? `+${offset}` : String(offset);
-                return (
-                  <button
-                    key={offset}
-                    type="button"
-                    aria-pressed={selected}
-                    aria-label={offset === 0 ? t('settings.hijriDefault') : display}
-                    onClick={() => dispatch(setHijriOffset(offset))}
-                    className={`mq-tabular touch-manipulation flex h-10 items-center justify-center rounded-xl border text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-accent-emerald ${
-                      selected
-                        ? 'border-accent-emerald bg-accent-emerald/14 text-accent-emerald'
-                        : 'border-border-subtle bg-surface-elevated text-ink-secondary hover:border-accent-emerald/40 hover:text-ink-primary'
-                    }`}
-                  >
-                    {display}
-                  </button>
-                );
-              })}
+              <div>
+                <span className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  {t('settings.madhab')}
+                </span>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {MADHABS.map((item) => {
+                    const selected = madhab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => dispatch(setMadhab(item.id))}
+                        className={`touch-manipulation flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-start text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-accent-emerald ${
+                          selected
+                            ? 'border-accent-emerald bg-accent-emerald/14 text-accent-emerald'
+                            : 'border-border-subtle bg-surface-elevated text-ink-secondary hover:border-accent-emerald/40 hover:text-ink-primary'
+                        }`}
+                      >
+                        <span className="min-w-0 leading-snug">{t(item.labelKey)}</span>
+                        <span
+                          aria-hidden="true"
+                          className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                            selected
+                              ? 'border-accent-emerald bg-accent-emerald text-white'
+                              : 'border-border-subtle'
+                          }`}
+                        >
+                          {selected && <Check className="h-2.5 w-2.5" />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <span className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  <Clock className="h-3.5 w-3.5 text-accent-gold" aria-hidden="true" />
+                  <span>{t('settings.timeFormat')}</span>
+                </span>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {[
+                    { id: '12h', label: t('settings.format12h') },
+                    { id: '24h', label: t('settings.format24h') },
+                  ].map((opt) => {
+                    const selected = timeFormat === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => dispatch(setTimeFormat(opt.id))}
+                        className={`touch-manipulation flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-accent-emerald ${
+                          selected
+                            ? 'border-accent-emerald bg-accent-emerald/14 text-accent-emerald'
+                            : 'border-border-subtle bg-surface-elevated text-ink-secondary hover:border-accent-emerald/40 hover:text-ink-primary'
+                        }`}
+                      >
+                        <span>{opt.label}</span>
+                        {selected && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <span className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  <CalendarDays className="h-3.5 w-3.5 text-accent-emerald" aria-hidden="true" />
+                  <span>{t('settings.hijriOffset')}</span>
+                </span>
+                <p className="mb-2.5 text-xs text-ink-muted">{t('settings.hijriOffsetHint')}</p>
+                <div className="grid grid-cols-5 gap-2">
+                  {HIJRI_OFFSETS.map((offset) => {
+                    const selected = hijriOffset === offset;
+                    const display = offset > 0 ? `+${offset}` : String(offset);
+                    return (
+                      <button
+                        key={offset}
+                        type="button"
+                        aria-pressed={selected}
+                        aria-label={offset === 0 ? t('settings.hijriDefault') : display}
+                        onClick={() => dispatch(setHijriOffset(offset))}
+                        className={`mq-tabular touch-manipulation flex h-10 items-center justify-center rounded-xl border text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-accent-emerald ${
+                          selected
+                            ? 'border-accent-emerald bg-accent-emerald/14 text-accent-emerald'
+                            : 'border-border-subtle bg-surface-elevated text-ink-secondary hover:border-accent-emerald/40 hover:text-ink-primary'
+                        }`}
+                      >
+                        {display}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-          </div>
+          ) : (
+            <AdhanSettingsPanel />
+          )}
         </div>
 
         <div className="flex items-center justify-end border-t border-border-subtle bg-surface-elevated/60 px-6 py-3.5">
