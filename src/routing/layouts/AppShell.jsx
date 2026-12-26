@@ -5,6 +5,7 @@ import { GlobalFooter } from "@ui/shell/GlobalFooter.jsx";
 import { GlobalNavbar } from "@ui/shell/GlobalNavbar.jsx";
 import { NavigationDrawer } from "@ui/shell/NavigationDrawer.jsx";
 import { QuickSettingsModal } from "@ui/shell/QuickSettingsModal.jsx";
+import { AdhanRuntimeController } from "@ui/widgets/adhan/AdhanRuntimeController.jsx";
 
 export function AppShell() {
   const { t } = useTranslation();
@@ -23,6 +24,7 @@ export function AppShell() {
       <GlobalNavbar />
       <NavigationDrawer />
       <QuickSettingsModal />
+      <AdhanRuntimeController />
 
       <main
         id="main-content"

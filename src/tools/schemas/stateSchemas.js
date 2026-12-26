@@ -1,4 +1,13 @@
 import * as z from "zod";
+import {
+  DEFAULT_MUADHIN_ID,
+  MUADHIN_IDS,
+} from "../../brain/data/adhan/muadhinCatalog.js";
+import {
+  ADHAN_PRAYER_KEYS,
+  DEFAULT_LEAD_MINUTES,
+  LEAD_MINUTE_OPTIONS,
+} from "../adhan/adhanScheduler.js";
 
 export const CALCULATION_METHOD_IDS = [
   'UmmAlQura',
@@ -19,6 +28,10 @@ export const CALCULATION_SETTING_IDS = ['Auto', ...CALCULATION_METHOD_IDS];
 export const MADHAB_IDS = ['shafi', 'hanafi'];
 
 export const HIJRI_OFFSETS = [-2, -1, 0, 1, 2];
+
+export const ADHAN_LEAD_MINUTES = [...LEAD_MINUTE_OPTIONS];
+export const ADHAN_PRAYER_IDS = [...ADHAN_PRAYER_KEYS];
+export const ADHAN_MUADHIN_IDS = [...MUADHIN_IDS];
 
 export const MAX_PINNED_CITIES = 16;
 export const MAX_CUSTOM_CITIES = 24;
@@ -52,6 +65,14 @@ export const preferencesSchema = z.object({
   timeFormat: z.enum(['12h', '24h']).default('12h'),
   hijriOffset: z.number().int().min(-2).max(2).default(0),
   adhanAlert: z.boolean().default(false),
+  adhanEnabled: z.boolean().default(true),
+  prePrayerAlertEnabled: z.boolean().default(true),
+  adhanLeadMinutes: z
+    .union([z.literal(15), z.literal(20), z.literal(25), z.literal(30)])
+    .default(DEFAULT_LEAD_MINUTES),
+  muadhinId: z.enum(ADHAN_MUADHIN_IDS).default(DEFAULT_MUADHIN_ID),
+  adhanVolume: z.number().finite().min(0).max(1).default(0.85),
+  mutedAdhanPrayers: z.array(z.enum(ADHAN_PRAYER_IDS)).max(5).default([]),
 });
 
 export const locationsStateSchema = z.object({
