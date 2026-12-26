@@ -5,7 +5,7 @@
 **Privacy-first, bilingual (EN / AR RTL) Islamic prayer times, verified Uthmani Al-Quran reader, 119-entry Comprehensive Duas library, Qibla compass, Hijri calendar, and Sunnah night windows — engineered as a zero-backend, production-hardened SPA.**
 
 [![Live Production](https://img.shields.io/badge/Live-miqatak--prayer.vercel.app-0B3B38?style=for-the-badge&logo=vercel&logoColor=2DD4BF)](https://miqatak-prayer.vercel.app/)
-[![Release](https://img.shields.io/badge/Release-v1.2.0-2DD4BF?style=for-the-badge&logo=github&logoColor=041312)](https://github.com/mohamadomary588-tech/Miqatak-Prayer-/releases)
+[![Release](https://img.shields.io/badge/Release-v1.3.0-2DD4BF?style=for-the-badge&logo=github&logoColor=041312)](https://github.com/mohamadomary588-tech/Miqatak-Prayer-/releases)
 [![React 19](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
