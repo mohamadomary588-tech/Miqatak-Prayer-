@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Miqatak</string>
+    <string name="title_activity_main">Miqatak</string>
+    <string name="package_name">app.miqatak.prayer</string>
+    <string name="custom_url_scheme">app.miqatak.prayer</string>
+</resources>

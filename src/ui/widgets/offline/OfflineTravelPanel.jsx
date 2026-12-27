@@ -60,9 +60,8 @@ function getTracksForScope(scope, selectedMuadhinId) {
 
 export function OfflineTravelPanel() {
   const { t, lang } = useTranslation();
-  const selectedMuadhinId = useSelector(
-    (state) => state.preferences.adhan?.muadhinId,
-  );
+  const selectedMuadhinId = useSelector((state) => state.preferences.muadhinId);
+
   const activeMuadhin = useMemo(
     () => getMuadhinById(selectedMuadhinId),
     [selectedMuadhinId],

@@ -999,7 +999,20 @@
     "devSimulatorTitle": "DEV Live QA Simulator (Hidden in Production Build)",
     "devTestPreAlert": "Test Pre-Alert",
     "devTestDhuhrAdhan": "Test Dhuhr Adhan",
-    "devTestFajrAdhan": "Test Fajr Adhan"
+    "devTestFajrAdhan": "Test Fajr Adhan",
+    "nativeAlarmsTitle": "Offline Closed-App Prayer Alarms",
+    "nativeAlarmsDesc": "Scheduled directly in your phone's OS alarm engine ? fires on the lock screen with your chosen Muadhin even when Miqatak is closed and offline.",
+    "nativeActiveBadge": "Active",
+    "nativeScheduledSummary": "{count} offline prayer alerts queued on this device",
+    "nativeNextAlert": "Next scheduled alert: {time}",
+    "nativeEnableBtn": "Enable Offline Prayer Alarms",
+    "nativeExactAlarmBtn": "Allow Exact-Minute Alarms",
+    "nativeTestBtn": "Test Closed-App Adhan (5s)",
+    "nativeTestTitle": "Miqatak Adhan Test",
+    "nativeTestBody": "Your offline lock-screen Adhan channel is configured and ready.",
+    "nativeTestScheduled": "Test Adhan scheduled in 5 seconds ? swipe Miqatak closed and lock your screen now to verify.",
+    "nativeTestFailed": "Could not schedule the test alarm. Confirm notification permissions are granted.",
+    "nativeBatteryHint": "Tip for Xiaomi (MIUI/HyperOS), Samsung & Huawei: set Miqatak's Battery usage to Unrestricted in Android App Info so the OS never delays Adhan alarms in Doze mode."
   },
   "offline": {
     "title": "Offline Travel Mode",

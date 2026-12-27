@@ -5,36 +5,38 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-} from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { useTranslation } from '@brain/i18n/useTranslation.js';
-import { selectActiveCity } from '@brain/store/slices/locationsSlice.js';
-import { setAdhanVolume } from '@brain/store/slices/preferencesSlice.js';
+} from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "@brain/i18n/useTranslation.js";
+import { selectActiveCity } from "@brain/store/slices/locationsSlice.js";
+import { setAdhanVolume } from "@brain/store/slices/preferencesSlice.js";
 import {
   ADHAN_PRAYER_KEYS,
   evaluateAdhanTick,
   pruneFiredKeys,
   toEpochMs,
-} from '@tools/adhan/adhanScheduler.js';
-import { adhanAudioEngine } from '@tools/adhan/audioEngine.js';
-import { sendSystemNotification } from '@tools/adhan/notificationBridge.js';
-import { computeDailyPrayerSchedule } from '@tools/prayer/prayerEngine.js';
+} from "@tools/adhan/adhanScheduler.js";
+import { adhanAudioEngine } from "@tools/adhan/audioEngine.js";
+import { sendSystemNotification } from "@tools/adhan/notificationBridge.js";
+import { getNativeAdhanSnapshot } from "@tools/native/nativeAdhanScheduler.js";
+import { isNativePlatform } from "@tools/native/platform.js";
+import { computeDailyPrayerSchedule } from "@tools/prayer/prayerEngine.js";
 import {
   formatTimeInZone,
   getZonedCalendarDate,
-} from '@tools/time/timezoneFormat.js';
-import { AdhanPlayerOverlay } from './AdhanPlayerOverlay.jsx';
-import { PrePrayerAlertBanner } from './PrePrayerAlertBanner.jsx';
+} from "@tools/time/timezoneFormat.js";
+import { AdhanPlayerOverlay } from "./AdhanPlayerOverlay.jsx";
+import { PrePrayerAlertBanner } from "./PrePrayerAlertBanner.jsx";
 
-const SESSION_FIRED_STORAGE_KEY = 'miqatak:adhan-fired-v1';
+const SESSION_FIRED_STORAGE_KEY = "miqatak:adhan-fired-v1";
 
 function buildZonedDateKey(nowMs, timeZone) {
   const { year, month, day } = getZonedCalendarDate(new Date(nowMs), timeZone);
-  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
 function formatTemplate(template, vars) {
-  let out = String(template || '');
+  let out = String(template || "");
   for (const [key, val] of Object.entries(vars)) {
     out = out.replaceAll(`{${key}}`, String(val));
   }
@@ -42,7 +44,7 @@ function formatTemplate(template, vars) {
 }
 
 function loadSessionFiredKeys(todayDateKey) {
-  if (typeof window === 'undefined' || !window.sessionStorage) {
+  if (typeof window === "undefined" || !window.sessionStorage) {
     return new Set();
   }
   try {
@@ -57,7 +59,7 @@ function loadSessionFiredKeys(todayDateKey) {
 }
 
 function persistSessionFiredKeys(firedSet) {
-  if (typeof window === 'undefined' || !window.sessionStorage) return;
+  if (typeof window === "undefined" || !window.sessionStorage) return;
   try {
     window.sessionStorage.setItem(
       SESSION_FIRED_STORAGE_KEY,
@@ -74,17 +76,23 @@ export function AdhanRuntimeController() {
 
   const activeCity = useSelector(selectActiveCity);
   const locale = useSelector((state) => state.preferences.locale);
-  const calculationMethod = useSelector((state) => state.preferences.calculationMethod);
+  const calculationMethod = useSelector(
+    (state) => state.preferences.calculationMethod,
+  );
   const madhab = useSelector((state) => state.preferences.madhab);
   const timeFormat = useSelector((state) => state.preferences.timeFormat);
   const adhanEnabled = useSelector((state) => state.preferences.adhanEnabled);
   const prePrayerAlertEnabled = useSelector(
     (state) => state.preferences.prePrayerAlertEnabled,
   );
-  const adhanLeadMinutes = useSelector((state) => state.preferences.adhanLeadMinutes);
+  const adhanLeadMinutes = useSelector(
+    (state) => state.preferences.adhanLeadMinutes,
+  );
   const muadhinId = useSelector((state) => state.preferences.muadhinId);
   const adhanVolume = useSelector((state) => state.preferences.adhanVolume);
-  const mutedAdhanPrayers = useSelector((state) => state.preferences.mutedAdhanPrayers);
+  const mutedAdhanPrayers = useSelector(
+    (state) => state.preferences.mutedAdhanPrayers,
+  );
 
   const audioState = useSyncExternalStore(
     adhanAudioEngine.subscribe,
@@ -100,7 +108,7 @@ export function AdhanRuntimeController() {
   const [adhanSession, setAdhanSession] = useState(null);
 
   const dailySchedule = useMemo(() => {
-    const [year, month, day] = dateKey.split('-').map(Number);
+    const [year, month, day] = dateKey.split("-").map(Number);
     const noonUtc = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
     return computeDailyPrayerSchedule(activeCity, {
       now: noonUtc,
@@ -113,10 +121,10 @@ export function AdhanRuntimeController() {
   }, [activeCity, dateKey, calculationMethod, madhab, locale, timeFormat]);
 
   const firedKeysRef = useRef(null);
-  const preloadedEventRef = useRef('');
+  const preloadedEventRef = useRef("");
   const latestRef = useRef(null);
 
-  const cityName = locale === 'ar' ? activeCity.name.ar : activeCity.name.en;
+  const cityName = locale === "ar" ? activeCity.name.ar : activeCity.name.en;
 
   // Keep latest values accessible inside the 1s timer without recreating intervals
   useEffect(() => {
@@ -158,32 +166,32 @@ export function AdhanRuntimeController() {
 
   // Silently unlock HTMLAudioElement on the user's first natural gesture
   useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
+    if (typeof window === "undefined") return undefined;
 
     const handleFirstGesture = () => {
       adhanAudioEngine.unlock();
-      window.removeEventListener('pointerdown', handleFirstGesture, true);
-      window.removeEventListener('keydown', handleFirstGesture, true);
+      window.removeEventListener("pointerdown", handleFirstGesture, true);
+      window.removeEventListener("keydown", handleFirstGesture, true);
     };
 
-    window.addEventListener('pointerdown', handleFirstGesture, {
+    window.addEventListener("pointerdown", handleFirstGesture, {
       capture: true,
       passive: true,
     });
-    window.addEventListener('keydown', handleFirstGesture, {
+    window.addEventListener("keydown", handleFirstGesture, {
       capture: true,
       passive: true,
     });
 
     return () => {
-      window.removeEventListener('pointerdown', handleFirstGesture, true);
-      window.removeEventListener('keydown', handleFirstGesture, true);
+      window.removeEventListener("pointerdown", handleFirstGesture, true);
+      window.removeEventListener("keydown", handleFirstGesture, true);
     };
   }, []);
 
   // Core 1-second & wake-up scheduler loop (zero React re-renders while idle)
   useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
+    if (typeof window === "undefined") return undefined;
 
     const runTick = () => {
       const ctx = latestRef.current;
@@ -194,7 +202,9 @@ export function AdhanRuntimeController() {
       if (currentDateKey !== ctx.dateKey) {
         setDateKey(currentDateKey);
         if (firedKeysRef.current) {
-          firedKeysRef.current = pruneFiredKeys(firedKeysRef.current, [currentDateKey]);
+          firedKeysRef.current = pruneFiredKeys(firedKeysRef.current, [
+            currentDateKey,
+          ]);
           persistSessionFiredKeys(firedKeysRef.current);
         }
         return;
@@ -207,8 +217,12 @@ export function AdhanRuntimeController() {
       const times = ctx.dailySchedule?.times;
       if (!times) return;
 
-      // Smart preload 60s before next unmuted obligatory prayer (0 KB until needed)
-      if (ctx.adhanEnabled) {
+      const nativeHandlingAlerts =
+        isNativePlatform() &&
+        getNativeAdhanSnapshot().permission === "granted";
+
+      // Smart preload 60s before next unmuted obligatory prayer (web / non-native only)
+      if (ctx.adhanEnabled && !nativeHandlingAlerts) {
         const mutedSet = new Set(ctx.mutedAdhanPrayers || []);
         for (const prayerKey of ADHAN_PRAYER_KEYS) {
           if (mutedSet.has(prayerKey)) continue;
@@ -232,7 +246,10 @@ export function AdhanRuntimeController() {
       // Refresh visible pre-prayer countdown or auto-clear once prayer arrives
       setPreAlert((prev) => {
         if (!prev) return null;
-        if (prev.cityId !== ctx.activeCity.id || prev.dateKey !== currentDateKey) {
+        if (
+          prev.cityId !== ctx.activeCity.id ||
+          prev.dateKey !== currentDateKey
+        ) {
           return null;
         }
         const remainingMs = prev.prayerMs - nowMs;
@@ -267,9 +284,9 @@ export function AdhanRuntimeController() {
         { locale: ctx.locale, timeFormat: ctx.timeFormat },
       );
       const prayerName = ctx.t(`prayers.${event.prayerKey}`);
-      const dir = ctx.locale === 'ar' ? 'rtl' : 'ltr';
+      const dir = ctx.locale === "ar" ? "rtl" : "ltr";
 
-      if (event.type === 'pre') {
+      if (event.type === "pre") {
         const mins = Math.max(1, Math.ceil(event.remainingMs / 60_000));
         setPreRemainingMinutes(mins);
         setPreAlert({
@@ -280,25 +297,33 @@ export function AdhanRuntimeController() {
           cityName: ctx.cityName,
         });
 
-        sendSystemNotification({
-          title: formatTemplate(ctx.t('adhan.notifPreTitle'), {
-            prayer: prayerName,
-            minutes: mins,
-          }),
-          body: formatTemplate(ctx.t('adhan.notifPreBody'), {
-            prayer: prayerName,
-            time: formattedTime,
-            city: ctx.cityName,
-          }),
-          tag: event.eventKey,
-          dir,
-          lang: ctx.locale,
-        });
+        if (!nativeHandlingAlerts) {
+          sendSystemNotification({
+            title: formatTemplate(ctx.t("adhan.notifPreTitle"), {
+              prayer: prayerName,
+              minutes: mins,
+            }),
+            body: formatTemplate(ctx.t("adhan.notifPreBody"), {
+              prayer: prayerName,
+              time: formattedTime,
+              city: ctx.cityName,
+            }),
+            tag: event.eventKey,
+            dir,
+            lang: ctx.locale,
+          });
+        }
         return;
       }
 
-      if (event.type === 'adhan') {
+      if (event.type === "adhan") {
         setPreAlert(null);
+
+        // Native OS notification channels handle sound & lock-screen alerts without echo
+        if (nativeHandlingAlerts) {
+          return;
+        }
+
         setAdhanSession({
           prayerKey: event.prayerKey,
           prayerMs: event.prayerMs,
@@ -314,10 +339,10 @@ export function AdhanRuntimeController() {
         });
 
         sendSystemNotification({
-          title: formatTemplate(ctx.t('adhan.notifAdhanTitle'), {
+          title: formatTemplate(ctx.t("adhan.notifAdhanTitle"), {
             prayer: prayerName,
           }),
-          body: formatTemplate(ctx.t('adhan.notifAdhanBody'), {
+          body: formatTemplate(ctx.t("adhan.notifAdhanBody"), {
             time: formattedTime,
             city: ctx.cityName,
           }),
@@ -330,47 +355,47 @@ export function AdhanRuntimeController() {
 
     const intervalId = window.setInterval(runTick, 1000);
     const handleWake = () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === "visible") {
         runTick();
       }
     };
 
-    document.addEventListener('visibilitychange', handleWake);
-    window.addEventListener('focus', handleWake);
+    document.addEventListener("visibilitychange", handleWake);
+    window.addEventListener("focus", handleWake);
 
     return () => {
       window.clearInterval(intervalId);
-      document.removeEventListener('visibilitychange', handleWake);
-      window.removeEventListener('focus', handleWake);
+      document.removeEventListener("visibilitychange", handleWake);
+      window.removeEventListener("focus", handleWake);
     };
   }, []);
 
   // DEV-only live simulator (completely stripped from production bundles by Vite)
   useEffect(() => {
-    if (!import.meta.env.DEV || typeof window === 'undefined') return undefined;
+    if (!import.meta.env.DEV || typeof window === "undefined") return undefined;
 
     const handleDevTest = (evt) => {
       const ctx = latestRef.current;
       if (!ctx) return;
 
       const detail = evt?.detail || {};
-      const type = detail.type === 'pre' ? 'pre' : 'adhan';
-      const prayerKey = detail.prayerKey || 'dhuhr';
+      const type = detail.type === "pre" ? "pre" : "adhan";
+      const prayerKey = detail.prayerKey || "dhuhr";
       const leadMinutes = ctx.adhanLeadMinutes || 15;
       const simulatedPrayerMs =
-        type === 'pre' ? Date.now() + leadMinutes * 60_000 : Date.now();
+        type === "pre" ? Date.now() + leadMinutes * 60_000 : Date.now();
       const formattedTime = formatTimeInZone(
         new Date(simulatedPrayerMs),
         ctx.activeCity.timeZone,
         { locale: ctx.locale, timeFormat: ctx.timeFormat },
       );
 
-      if (type === 'pre') {
+      if (type === "pre") {
         adhanAudioEngine.stop();
         setAdhanSession(null);
         setPreRemainingMinutes(leadMinutes);
         setPreAlert({
-          type: 'pre',
+          type: "pre",
           prayerKey,
           prayerMs: simulatedPrayerMs,
           leadMinutes,
@@ -378,7 +403,7 @@ export function AdhanRuntimeController() {
           dateKey: ctx.dateKey,
           formattedTime,
           cityName: ctx.cityName,
-          eventKey: 'dev-sim-pre',
+          eventKey: "dev-sim-pre",
         });
         return;
       }
@@ -398,9 +423,9 @@ export function AdhanRuntimeController() {
       });
     };
 
-    window.addEventListener('miqatak:dev-adhan-test', handleDevTest);
+    window.addEventListener("miqatak:dev-adhan-test", handleDevTest);
     return () => {
-      window.removeEventListener('miqatak:dev-adhan-test', handleDevTest);
+      window.removeEventListener("miqatak:dev-adhan-test", handleDevTest);
     };
   }, []);
 
@@ -433,10 +458,11 @@ export function AdhanRuntimeController() {
   // Auto-hide Adhan player once playback finishes naturally
   const showAdhanOverlay = Boolean(
     adhanSession &&
-      (audioState.status === 'loading' ||
-        audioState.status === 'playing' ||
-        audioState.status === 'blocked' ||
-        audioState.status === 'error'),
+      audioState.mode === "adhan" &&
+      (audioState.status === "loading" ||
+        audioState.status === "playing" ||
+        audioState.status === "blocked" ||
+        audioState.status === "error"),
   );
 
   return (

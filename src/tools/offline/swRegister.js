@@ -1,3 +1,5 @@
+import { isNativePlatform } from "../native/platform.js";
+
 export const SW_UPDATE_EVENT = "miqatak:sw-update";
 
 let waitingRegistration = null;
@@ -42,6 +44,11 @@ export function initServiceWorker() {
   initialized = true;
 
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) {
+    return;
+  }
+
+  // Native Capacitor bundles dist/ locally on disk; never layer a Service Worker over it
+  if (isNativePlatform()) {
     return;
   }
 
