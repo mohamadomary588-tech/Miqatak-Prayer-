@@ -13,8 +13,9 @@ android {
     defaultConfig {
         applicationId "app.miqatak.prayer"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode (System.getenv("MIQATAK_VERSION_CODE") ?: "1").toInteger()
-        versionName (System.getenv("MIQATAK_VERSION_NAME") ?: "2.0.0")
+        def resolvedVersionCode = System.getenv("MIQATAK_VERSION_CODE")
+        versionCode = (resolvedVersionCode && resolvedVersionCode.isInteger()) ? resolvedVersionCode.toInteger() : 1
+        versionName = System.getenv("MIQATAK_VERSION_NAME") ?: "2.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -25,9 +26,6 @@ android {
     signingConfigs {
         release {
             if (System.getenv("ANDROID_KEYSTORE_PATH")) {
-                signingConfig signingConfigs.release
-            }
-            if (System.getenv("ANDROID_KEYSTORE_PATH")) {
                 storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
                 storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
                 keyAlias System.getenv("ANDROID_KEY_ALIAS")
@@ -37,6 +35,9 @@ android {
     }
     buildTypes {
         release {
+            if (System.getenv("ANDROID_KEYSTORE_PATH")) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
