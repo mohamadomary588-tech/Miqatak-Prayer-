@@ -2,7 +2,7 @@
 
 # Miqatak | ميقاتك
 
-**Privacy-first, bilingual (EN / AR RTL) Islamic prayer times, verified Uthmani Al-Quran reader, 119-entry Comprehensive Duas library, Qibla compass, Hijri calendar, and Sunnah night windows — engineered as a zero-backend, production-hardened SPA.**
+**Privacy-first, offline-ready, bilingual (EN / AR RTL) Islamic prayer times, real-time Adhan alerts, verified Uthmani Al-Quran reader & offline Arabic vault, 119-entry Comprehensive Duas library, Qibla compass, Hijri calendar, and Sunnah night windows — engineered as a zero-backend, production-hardened PWA.**
 
 [![Live Production](https://img.shields.io/badge/Live-miqatak--prayer.vercel.app-0B3B38?style=for-the-badge&logo=vercel&logoColor=2DD4BF)](https://miqatak-prayer.vercel.app/)
 [![Release](https://img.shields.io/badge/Release-v1.4.0-2DD4BF?style=for-the-badge&logo=github&logoColor=041312)](https://github.com/mohamadomary588-tech/Miqatak-Prayer-/releases)
@@ -19,11 +19,12 @@
 
 ## Executive Overview
 
-**Miqatak** is built around three non-negotiable engineering principles:
+**Miqatak** is built around four non-negotiable engineering principles:
 
-1. **Zero-Tracking Local Computation:** All astronomical prayer times, Qibla bearings, Hijri dates, and night-phase intervals are computed directly on the user's device. There is no backend database, no authentication wall, and zero analytics telemetry.
-2. **Religious & Scholarly Integrity:** Quranic text is rendered strictly unmodified from verified Uthmani script payloads; supplications explicitly separate Quranic verses, cited Prophetic Hadiths (with authenticity grading disclosed where applicable), and general devotional prayers; and juristic differences (such as Majority `1×` vs. Hanafi `2×` Asr shadow rules, *dhawat al-asbab* prohibited prayer windows, and local *Hilal* moon-sighting variance) are disclosed transparently rather than hidden.
-3. **Production Security & Infrastructure Parity:** Strict HTTP security headers, CSP-safe runtime validation, automated CI/CD release gates, and a hardened multi-stage Docker/Nginx container mirror Vercel edge rules 1:1 for zero platform lock-in.
+1. **Zero-Backend Local Computation:** All astronomical prayer times, Qibla bearings, Hijri dates, night-phase intervals, and Adhan schedules are computed directly on the user's device. There is no backend database, no authentication wall, and zero personal tracking cookies.
+2. **Offline Travel Resilience (Zero-Dependency PWA):** A custom Vite 8 / Rolldown precache manifest plugin and version-stamped production Service Worker cache the app shell, calligraphic fonts, and Adhan audio (with RFC 206 byte-range synthesis for Safari/mobile), paired with an atomic IndexedDB Arabic-only Quran vault and graceful offline saved-city search + instant offline GPS coordinate fallback.
+3. **Religious & Scholarly Integrity:** Quranic text is rendered strictly unmodified from verified Uthmani script payloads (`quran-uthmani`)—and validated atomically (114 Surahs, 6,236 Ayahs, SHA-256 digest) before offline activation; supplications explicitly separate Quranic verses, cited Prophetic Hadiths (with authenticity grading disclosed where applicable), and general devotional prayers; and juristic differences (such as Majority `1×` vs. Hanafi `2×` Asr shadow rules, *dhawat al-asbab* prohibited prayer windows, and local *Hilal* moon-sighting variance) are disclosed transparently.
+4. **Production Security & Infrastructure Parity:** Strict HTTP security headers (`CSP` with `worker-src 'self'`, `HSTS`, `X-Frame-Options`), `no-cache` Service Worker propagation headers, CSP-safe runtime validation, automated CI/CD release gates, and a hardened multi-stage Docker/Nginx container mirror Vercel edge rules 1:1 for zero platform lock-in.
 
 ---
 
@@ -31,8 +32,10 @@
 
 | Module | Route | Technical & Domain Implementation |
 | :--- | :--- | :--- |
-| **Prayer Times Hero** | `/` | Client-side astronomical engine (`adhan`), drift-free `useLiveClock`, isolated next-prayer countdown, auto-mapped regional calculation authorities (MWL, Umm al-Qura, Egyptian, Karachi, ISNA, Dubai, Kuwait, Qatar, MUIS, Diyanet), high-latitude adjustments, opt-in GPS lookup, Sunnah timeline, and Qibla mini-dial. |
-| **Al-Quran Reader** | `/quran` | All 114 Surahs via AlQuran Cloud (`quran-uthmani` & `en.sahih` translation of meanings), Verse Cards & Mushaf Flow layouts, fetch deduplication, on-demand `Amiri` calligraphy loading, strict Bismillah rules (Al-Fatihah, At-Tawbah, 27:30), and up to 50 Zod-validated local bookmarks. |
+| **Prayer Times Hero** | `/` | Client-side astronomical engine (`adhan`), drift-free `useLiveClock`, isolated next-prayer countdown, auto-mapped regional calculation authorities (MWL, Umm al-Qura, Egyptian, Karachi, ISNA, Dubai, Kuwait, Qatar, MUIS, Diyanet), high-latitude adjustments, opt-in GPS lookup with instant offline coordinate fallback, Sunnah timeline, and Qibla mini-dial. |
+| **Adhan Engine & Alerts** | `Settings → Adhan` | Real-time prayer & pre-prayer scheduler (`AdhanRuntimeController`), 5 curated Muadhins (8 MP3 tracks including dedicated Fajr variants), per-prayer mute controls, single-element audio engine with live preview, browser notifications while open, and **7-day `.ics` lock-screen calendar alarm export** for closed-browser offline reminders. |
+| **Offline Travel Mode (PWA)** | `Settings → Offline` | Zero-dependency Service Worker (`public/sw.js`) + `precache-manifest.json`, 3-pillar travel readiness checklist (Local Engine · 114 Arabic Surahs · Adhan Voice Pack), Active/All Muadhin download scope, cancellable progress bar, storage estimate, safe two-step purge, non-intrusive offline/update banner, and graceful offline saved-city search. |
+| **Al-Quran Reader & Vault** | `/quran` | All 114 Surahs via AlQuran Cloud (`quran-uthmani` & optional online `en.sahih` translation of meanings), verified **Arabic-only offline IndexedDB vault** (114 Surahs / 6,236 Ayahs, SHA-256 digest, zero translations stored offline), Verse Cards & Mushaf Flow layouts, on-demand `Amiri` calligraphy loading, strict Bismillah rules (Al-Fatihah, At-Tawbah, 27:30), and up to 50 Zod-validated local bookmarks. |
 | **Comprehensive Duas Library** | `/tools/dua` (`/quran`, `/ramadan`, `/travel`, `/friday`, `/healing`) | **119 curated bilingual supplications** across 5 isolated category modules (45 Quranic, 30 Ramadan, 10 Travel, 10 Friday, 24 Healing) with prototype-safe allowlist routing, distinct Quran/Hadith/General provenance badges, toggleable transliteration, verified Sunnah repeat indicators, and Vitest + Zod catalog regression tests. |
 | **Hijri & Gregorian Calendar** | `/calendar` | Dual monthly calendar with day-level prayer inspector, key Islamic observances, Gregorian-to-Hijri converter, adjustable day offset, and explicit local crescent-sighting guidance. |
 | **Qibla Compass** | `/tools/qibla` | Spherical great-circle bearing toward the Kaaba (`21.4225° N, 39.8262° E`), circular sensor smoothing, iOS/Android/desktop permission state machine, and manual true-north alignment dial. |
@@ -45,60 +48,43 @@
 
 ## System Architecture (`4-Pillar Separation`)
 
-The codebase enforces strict unidirectional boundaries so domain math, routing metadata, global state, and presentation remain independently testable:
+The codebase enforces strict unidirectional boundaries so domain math, offline storage, routing metadata, global state, and presentation remain independently testable:
 
 ```text
 miqatak/
 ├── .github/workflows/
-│   ├── ci.yml                # Automated lint, domain/i18n gates, Vitest & Vite build
-│   └── docker-ghcr.yml       # Multi-stage Docker build & GHCR publish on main/tags
+│   ├── ci.yml                     # Automated lint, domain/i18n gates, Vitest & Vite build
+│   └── docker-ghcr.yml            # Multi-stage Docker build & GHCR publish on main/tags
 ├── docker/
-│   └── nginx.conf            # Hardened Nginx (CSP, HSTS, gzip, SPA fallback, /healthz)
+│   └── nginx.conf                 # Hardened Nginx (CSP, worker-src, no-cache SW, gzip, /healthz)
 ├── public/
-│   ├── splash.css            # Externalized pre-React splash screen styles
-│   ├── theme-init.js         # Pre-paint theme/RTL hydration & non-blocking font promoter
-│   ├── og-image.jpg          # Compressed 1200x630 Open Graph / Twitter share card
+│   ├── audio/adhan/               # 8 verified Muadhin MP3 tracks (standard + Fajr variants)
+│   ├── sw.js                      # Zero-dep production Service Worker (precache + RFC 206 audio)
+│   ├── splash.css                 # Externalized pre-React splash screen styles
+│   ├── theme-init.js              # Pre-paint theme/RTL hydration & non-blocking font promoter
+│   ├── og-image.jpg               # Compressed 1200x630 Open Graph / Twitter share card
 │   └── robots.txt · sitemap.xml · llms.txt · site.webmanifest · favicon.svg
 ├── scripts/
-│   ├── verify-domain.mjs     # Release gate preventing stale/mismatched canonical URLs
-│   └── verify-i18n.mjs       # Release gate enforcing EN/AR translation key parity
+│   ├── vite-precache-plugin.mjs   # Vite 8 / Rolldown precache manifest & SW revision stamper
+│   ├── verify-adhan-audio.mjs     # Asset gate verifying all 8 Muadhin audio files
+│   ├── verify-domain.mjs          # Release gate preventing stale/mismatched canonical URLs
+│   └── verify-i18n.mjs            # Release gate enforcing EN/AR translation key parity
 └── src/
-    ├── brain/                # Redux Toolkit slices, modular Dua catalogs & Zod persistence
-    ├── routing/              # Lazy route boundaries, RouteMeta SEO/JSON-LD & guards
-    ├── tools/                # Pure astronomical, Qibla, Hijri, Quran, Dua & geocoding engines
-    └── ui/                   # Design tokens, WCAG AAA primitives, shell & feature widgets
-```
-
----
-
-## Technology Stack
-
-| Layer | Technologies |
-| :--- | :--- |
-| **Core & Build** | `React 19` · `Vite 8` · `JavaScript (ES6+)` · `React Router` |
-| **State & Validation** | `Redux Toolkit` · `Zod v4 (jitless)` · `localStorage` |
-| **Styling & Motion** | `Tailwind CSS v4` · `Framer Motion (LazyMotion)` · `Lucide React` |
-| **Astronomical & Data** | `adhan` · `AlQuran Cloud API` · `Open-Meteo Geocoding` · `BigDataCloud` |
-| **Testing & Quality** | `Vitest` · `ESLint` · `verify-domain.mjs` · `verify-i18n.mjs` |
-| **Deployment & DevOps** | `Vercel Edge` · `Docker (Multi-Stage)` · `Nginx` · `GitHub Actions` · `GHCR` |
-
----
-
-## Local Development & Verification Gate
-
-```bash
+    ├── brain/                     # Redux Toolkit slices, Adhan & Dua catalogs, Zod persistence
+    ├── routing/                   # Lazy route boundaries, RouteMeta SEO/JSON-LD & guards
+    ├── tools/                     # Astronomical, Adhan, Offline Vault/SW, Quran, Qibla & geo engines
+    └── ui/                        # Design tokens, WCAG AAA primitives, shell & feature widgets
 # 1. Install dependencies
 npm install
 
-# 2. Start local Vite development server
+# 2. Start local Vite development server (SW disabled in dev for clean HMR)
 npm run dev
 
-# 3. Run full release quality gate (ESLint + domain/i18n checks + Vitest + production build)
+# 3. Verify Adhan audio catalog assets
+npm run verify:adhan-audio
+
+# 4. Run full release quality gate (domain + i18n + Vitest + ESLint + production build)
 npm run check
-```
 
----
-
-## License
-
-Released under the terms in [LICENSE](./LICENSE).
+# 5. Preview production PWA build locally (Service Worker & offline travel mode active on localhost)
+npm run preview

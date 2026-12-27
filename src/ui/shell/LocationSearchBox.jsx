@@ -1,6 +1,15 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Globe, Loader2, MapPin, Pin, PinOff, Search, X } from "lucide-react";
+import {
+  Globe,
+  Loader2,
+  MapPin,
+  Pin,
+  PinOff,
+  Search,
+  WifiOff,
+  X,
+} from "lucide-react";
 import { useTranslation } from "@brain/i18n/useTranslation.js";
 import {
   selectGlobalCity,
@@ -9,6 +18,7 @@ import {
   togglePinCity,
   togglePinGlobalCity,
 } from "@brain/store/slices/locationsSlice.js";
+import { useOfflineStatus } from "@tools/offline/useOfflineStatus.js";
 import {
   deduplicateGlobalCities,
   searchGlobalCities,
@@ -122,6 +132,7 @@ function LocationOptionRow({
 export function LocationSearchBox() {
   const dispatch = useDispatch();
   const { t, locale } = useTranslation();
+  const { isOnline } = useOfflineStatus();
 
   const activeCityId = useSelector((state) => state.locations.activeCityId);
   const pinnedCityIds = useSelector((state) => state.locations.pinnedCityIds);
@@ -143,7 +154,7 @@ export function LocationSearchBox() {
 
   const trimmedQuery = query.trim();
   const requestKey = `${locale}:${trimmedQuery.toLowerCase()}`;
-  const shouldFetchGlobal = open && trimmedQuery.length >= 2;
+  const shouldFetchGlobal = open && isOnline && trimmedQuery.length >= 2;
 
   const localMatches = useMemo(() => {
     const normalized = normalizeSearchText(trimmedQuery);
@@ -307,6 +318,10 @@ export function LocationSearchBox() {
     }
   };
 
+  const inputPlaceholder = isOnline
+    ? t("search.placeholder")
+    : t("search.offlinePlaceholder");
+
   return (
     <div
       ref={wrapperRef}
@@ -314,16 +329,23 @@ export function LocationSearchBox() {
       className="relative w-full max-w-md"
     >
       <div className="relative flex items-center">
-        <Search
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-s-3.5 h-4 w-4 text-white/60"
-        />
+        {isOnline ? (
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-s-3.5 h-4 w-4 text-white/60"
+          />
+        ) : (
+          <WifiOff
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-s-3.5 h-4 w-4 text-[#E5B869]"
+          />
+        )}
 
         <input
           ref={inputRef}
           type="text"
           role="combobox"
-          aria-label={t("search.placeholder")}
+          aria-label={inputPlaceholder}
           aria-expanded={open}
           aria-controls={listboxId}
           aria-autocomplete="list"
@@ -336,7 +358,7 @@ export function LocationSearchBox() {
             setOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          placeholder={t("search.placeholder")}
+          placeholder={inputPlaceholder}
           className="h-10 w-full rounded-full border border-white/15 bg-white/10 ps-10 pe-10 text-sm text-white placeholder:text-white/60 transition-colors focus:border-[#2DD4BF]/70 focus:bg-white/15 focus:outline-none"
         />
 
@@ -367,9 +389,19 @@ export function LocationSearchBox() {
         <ul
           id={listboxId}
           role="listbox"
-          aria-label={t("search.placeholder")}
+          aria-label={inputPlaceholder}
           className="absolute inset-x-0 top-full z-50 mt-2 max-h-80 overflow-y-auto overscroll-contain rounded-2xl border border-border-subtle bg-surface p-1.5 shadow-2xl"
         >
+          {!isOnline && (
+            <li
+              role="presentation"
+              className="mb-1 flex items-center gap-2 rounded-xl border border-accent-gold/35 bg-accent-gold/10 px-2.5 py-2 text-xs font-medium text-accent-gold"
+            >
+              <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{t("search.offlineModeBanner")}</span>
+            </li>
+          )}
+
           {localMatches.length > 0 && (
             <li
               role="presentation"
@@ -466,11 +498,11 @@ export function LocationSearchBox() {
               role="presentation"
               className="px-3 py-4 text-center text-sm text-ink-muted"
             >
-              {t("search.noResults")}
+              {isOnline ? t("search.noResults") : t("search.offlineNoResults")}
             </li>
           )}
 
-          {trimmedQuery.length < 2 && (
+          {isOnline && trimmedQuery.length < 2 && (
             <li
               role="presentation"
               className="mt-1 border-t border-border-subtle px-3 py-2 text-center text-[11px] text-ink-muted"

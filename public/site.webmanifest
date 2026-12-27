@@ -1,7 +1,8 @@
 {
+  "id": "/",
   "name": "Miqatak | ميقاتك",
   "short_name": "Miqatak",
-  "description": "Astronomically calculated bilingual Islamic prayer times, Qibla compass, Hijri calendar, Al-Quran reader, and daily devotional tools.",
+  "description": "Zero-backend, offline-ready bilingual Islamic prayer times, Adhan alerts, verified Arabic Uthmani Al-Quran vault, Qibla compass, Hijri calendar, and daily devotional tools.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
