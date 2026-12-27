@@ -6,6 +6,7 @@ import {
   CalendarDays,
   Check,
   Clock,
+  Plane,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
@@ -22,6 +23,7 @@ import { adhanAudioEngine } from '@tools/adhan/audioEngine.js';
 import { HIJRI_OFFSETS } from '@tools/schemas/stateSchemas.js';
 import { useOverlayBehavior } from '@ui/primitives/useOverlayBehavior.js';
 import { AdhanSettingsPanel } from '@ui/widgets/adhan/AdhanSettingsPanel.jsx';
+import { OfflineTravelPanel } from '@ui/widgets/offline/OfflineTravelPanel.jsx';
 
 export function QuickSettingsModal() {
   const dispatch = useDispatch();
@@ -124,7 +126,7 @@ export function QuickSettingsModal() {
         <div
           role="tablist"
           aria-label={t('settings.title')}
-          className="grid grid-cols-2 gap-2 border-b border-border-subtle bg-surface-elevated/60 px-6 py-2.5"
+          className="grid grid-cols-3 gap-1.5 border-b border-border-subtle bg-surface-elevated/60 px-4 py-2.5 sm:gap-2 sm:px-6"
         >
           <button
             type="button"
@@ -138,7 +140,7 @@ export function QuickSettingsModal() {
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{t('settings.tabCalculation')}</span>
+            <span className="truncate">{t('settings.tabCalculation')}</span>
           </button>
 
           <button
@@ -153,7 +155,23 @@ export function QuickSettingsModal() {
             }`}
           >
             <BellRing className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{t('settings.tabAdhan')}</span>
+            <span className="truncate">{t('settings.tabAdhan')}</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'offline'}
+            onClick={() => handleTabChange('offline')}
+            className={
+              'touch-manipulation inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-accent-emerald ' +
+              (activeTab === 'offline'
+                ? 'border-accent-emerald bg-accent-emerald/14 text-accent-emerald'
+                : 'border-transparent text-ink-secondary hover:text-ink-primary')
+            }
+          >
+            <Plane className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{t('settings.tabOffline')}</span>
           </button>
         </div>
 
@@ -278,8 +296,10 @@ export function QuickSettingsModal() {
                 </div>
               </div>
             </div>
-          ) : (
+          ) : activeTab === 'adhan' ? (
             <AdhanSettingsPanel />
+          ) : (
+            <OfflineTravelPanel />
           )}
         </div>
 

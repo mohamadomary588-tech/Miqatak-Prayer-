@@ -5,6 +5,7 @@ import "@ui/tokens/tokens.css";
 import { store } from "@brain/store/store.js";
 import App from "./App.jsx";
 import { Analytics } from "@vercel/analytics/react";
+import { initServiceWorker } from "@tools/offline/swRegister.js";
 function dismissSplashScreen() {
   const splash = document.getElementById("mq-splash");
   if (!splash || splash.dataset.dismissing === "1") return;
@@ -53,3 +54,5 @@ createRoot(document.getElementById("root")).render(
 window.requestAnimationFrame(() => {
   window.requestAnimationFrame(dismissSplashScreen);
 });
+
+initServiceWorker();
