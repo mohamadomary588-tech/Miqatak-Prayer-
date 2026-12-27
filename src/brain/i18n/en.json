@@ -27,7 +27,10 @@
     "localSection": "Saved & Featured Cities",
     "globalSection": "Worldwide Countries & States",
     "offlineFallback": "Worldwide search unavailable — showing saved cities.",
-    "typeMoreHint": "Type at least 2 letters to search cities & states worldwide."
+    "typeMoreHint": "Type at least 2 letters to search cities & states worldwide.",
+    "offlinePlaceholder": "Search saved cities (offline)...",
+    "offlineModeBanner": "Offline ? showing saved & built-in cities only",
+    "offlineNoResults": "No saved cities match your search. Reconnect to search worldwide."
   },
   "nav": {
     "prayerTimes": "Prayer Times",
@@ -539,7 +542,8 @@
         "flow": "Mushaf Flow"
       },
       "prevSurah": "Previous Surah",
-      "nextSurah": "Next Surah"
+      "nextSurah": "Next Surah",
+      "translationOfflineHint": "Offline mode displays pure Arabic Uthmani text only."
     },
     "reader": {
       "revelation": {
@@ -563,7 +567,9 @@
       "translationNotice": "English translation (Saheeh International) represents an interpretation of meanings; the Arabic Uthmani text is the Noble Quran.",
       "sourceAttribution": "Verified source: Uthmani Script (quran-uthmani) & Saheeh International (en.sahih) via AlQuran Cloud.",
       "flowHint": "Tap any verse number to bookmark or copy.",
-      "dismissNotice": "Dismiss notice"
+      "dismissNotice": "Dismiss notice",
+      "offlineBadge": "Offline Arabic",
+      "offlineVaultNotice": "Reading verbatim Uthmani Arabic from your verified local offline vault (no translations stored offline)."
     },
     "states": {
       "loadingIndex": "Loading Surah directory...",
@@ -578,8 +584,11 @@
         "EDITION_MISMATCH": "The required Uthmani and English editions were not returned by the server.",
         "INVALID_PAYLOAD": "The received data failed integrity validation and was safely rejected.",
         "DEFAULT": "An unexpected issue prevented loading the verified Quran text."
-      }
-    }
+      },
+      "offlineTitle": "Surah Not Saved Offline Yet",
+      "offlineHint": "You are currently offline and this Surah is not in your local vault yet. Reconnect once and open Settings ? Offline to download all 114 Arabic Surahs."
+    },
+    "offlineArabicBadge": "Offline Arabic Vault"
   },
   "supportCommon": {
     "quickNav": {

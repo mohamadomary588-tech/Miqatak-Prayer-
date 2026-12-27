@@ -1,9 +1,16 @@
-import { Bookmark, BookOpen, BookOpenCheck, List } from "lucide-react";
+import {
+  Bookmark,
+  BookOpen,
+  BookOpenCheck,
+  List,
+  ShieldCheck,
+} from "lucide-react";
 
 export function QuranHeaderBanner({
   activeSurahSummary,
   lastRead,
   bookmarksCount,
+  isOfflineArabic = false,
   locale,
   onOpenMobileDirectory,
   onJumpToLastRead,
@@ -49,6 +56,16 @@ export function QuranHeaderBanner({
               <span className="mq-tabular inline-flex items-center rounded-full border border-white/12 bg-white/6 px-3 py-1 text-xs font-medium text-[#E5B869]">
                 {t("quranPage.surahCountBadge")}
               </span>
+
+              {isOfflineArabic && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2DD4BF]/40 bg-[#2DD4BF]/15 px-3 py-1 text-xs font-semibold text-[#2DD4BF]">
+                  <ShieldCheck
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 shrink-0"
+                  />
+                  <span>{t("quranPage.offlineArabicBadge")}</span>
+                </span>
+              )}
             </div>
 
             <div>
