@@ -7,6 +7,7 @@ import {
   refreshNativeAdhanPermissions,
   syncNativeAdhanSchedule,
 } from "@tools/native/nativeAdhanScheduler.js";
+import { refreshNativeReliability } from "@tools/native/nativeReliabilityTracker.js";
 import { isNativePlatform } from "@tools/native/platform.js";
 
 export const NATIVE_SYNC_REQUEST_EVENT = "miqatak:native-adhan-resync";
@@ -81,7 +82,6 @@ export function NativeAdhanSyncController() {
     buildPlanParamsRef.current = buildPlanParams;
   }, [buildPlanParams]);
 
-  // Debounced auto-sync whenever prayer settings or active city change
   useEffect(() => {
     if (!isNativePlatform()) return undefined;
 
@@ -92,7 +92,6 @@ export function NativeAdhanSyncController() {
     return () => window.clearTimeout(timer);
   }, [buildPlanParams]);
 
-  // Re-check permissions & refresh rolling window on app resume or manual resync event
   useEffect(() => {
     if (!isNativePlatform()) return undefined;
 
@@ -100,9 +99,13 @@ export function NativeAdhanSyncController() {
     let detachResume = () => {};
 
     refreshNativeAdhanPermissions();
+    refreshNativeReliability({ allowAutoOpen: true });
 
     attachNativeAppResumeListener(async () => {
-      await refreshNativeAdhanPermissions();
+      await Promise.all([
+        refreshNativeAdhanPermissions(),
+        refreshNativeReliability({ allowAutoOpen: false }),
+      ]);
       await syncNativeAdhanSchedule(buildPlanParamsRef.current(), {
         allowPrompt: false,
       });

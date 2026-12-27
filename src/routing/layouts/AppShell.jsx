@@ -7,6 +7,8 @@ import { NavigationDrawer } from "@ui/shell/NavigationDrawer.jsx";
 import { QuickSettingsModal } from "@ui/shell/QuickSettingsModal.jsx";
 import { AdhanRuntimeController } from "@ui/widgets/adhan/AdhanRuntimeController.jsx";
 import { NativeAdhanSyncController } from "@ui/widgets/adhan/NativeAdhanSyncController.jsx";
+import { NativeReliabilityAlertBanner } from "@ui/widgets/adhan/NativeReliabilityAlertBanner.jsx";
+import { NativeSetupGuardModal } from "@ui/widgets/adhan/NativeSetupGuardModal.jsx";
 import { OfflineStatusBanner } from "@ui/widgets/offline/OfflineStatusBanner.jsx";
 
 export function AppShell() {
@@ -28,7 +30,9 @@ export function AppShell() {
       <QuickSettingsModal />
       <AdhanRuntimeController />
       <NativeAdhanSyncController />
+      <NativeSetupGuardModal />
       <OfflineStatusBanner />
+      <NativeReliabilityAlertBanner />
 
       <main
         id="main-content"

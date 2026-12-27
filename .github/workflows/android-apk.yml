@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - dev
+      - "feat/native-*"
       - feat/capacitor-native-v2
     tags:
       - "v2.*"
