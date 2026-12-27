@@ -1,7 +1,7 @@
-import { z } from 'zod';
-import { getDefaultMethodForCountry } from '../prayer/countryMethodMap.js';
+import { z } from "zod";
+import { getDefaultMethodForCountry } from "../prayer/countryMethodMap.js";
 
-const GEOCODING_ENDPOINT = 'https://geocoding-api.open-meteo.com/v1/search';
+const GEOCODING_ENDPOINT = "https://geocoding-api.open-meteo.com/v1/search";
 const REQUEST_TIMEOUT_MS = 5000;
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 40;
@@ -24,9 +24,9 @@ const rawResponseSchema = z.object({
 const queryCache = new Map();
 
 export function isValidTimeZone(timeZone) {
-  if (typeof timeZone !== 'string' || !timeZone.trim()) return false;
+  if (typeof timeZone !== "string" || !timeZone.trim()) return false;
   try {
-    new Intl.DateTimeFormat('en-US', { timeZone }).format(new Date());
+    new Intl.DateTimeFormat("en-US", { timeZone }).format(new Date());
     return true;
   } catch {
     return false;
@@ -69,7 +69,7 @@ export function parseOpenMeteoPayload(payload) {
       lng: Number(raw.longitude.toFixed(4)),
       timeZone: raw.timezone,
       defaultMethod: getDefaultMethodForCountry(countryCode),
-      source: 'global',
+      source: "global",
     });
   }
 
@@ -116,21 +116,25 @@ export function clearGeocodingCache() {
 
 export async function searchGlobalCities(
   query,
-  { locale = 'en', count = 8, signal } = {},
+  { locale = "en", count = 8, signal } = {},
 ) {
   const trimmed = query.trim();
   if (trimmed.length < 2) return [];
 
-  const lang = locale === 'ar' ? 'ar' : 'en';
+  const lang = locale === "ar" ? "ar" : "en";
   const cacheKey = `${lang}:${trimmed.toLowerCase()}`;
   const cached = getCachedResults(cacheKey);
   if (cached) return cached;
 
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    throw new Error("GEOCODING_OFFLINE");
+  }
+
   const url = new URL(GEOCODING_ENDPOINT);
-  url.searchParams.set('name', trimmed);
-  url.searchParams.set('count', String(count));
-  url.searchParams.set('language', lang);
-  url.searchParams.set('format', 'json');
+  url.searchParams.set("name", trimmed);
+  url.searchParams.set("count", String(count));
+  url.searchParams.set("language", lang);
+  url.searchParams.set("format", "json");
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -139,15 +143,15 @@ export async function searchGlobalCities(
   if (signal) {
     if (signal.aborted) {
       clearTimeout(timeoutId);
-      throw new DOMException('Aborted', 'AbortError');
+      throw new DOMException("Aborted", "AbortError");
     }
-    signal.addEventListener('abort', forwardAbort, { once: true });
+    signal.addEventListener("abort", forwardAbort, { once: true });
   }
 
   try {
     const response = await fetch(url.toString(), {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
+      method: "GET",
+      headers: { Accept: "application/json" },
       signal: controller.signal,
     });
 
@@ -162,7 +166,7 @@ export async function searchGlobalCities(
   } finally {
     clearTimeout(timeoutId);
     if (signal) {
-      signal.removeEventListener('abort', forwardAbort);
+      signal.removeEventListener("abort", forwardAbort);
     }
   }
 }
