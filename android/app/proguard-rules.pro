@@ -30,3 +30,6 @@
 -keep class * extends com.getcapacitor.Plugin { *; }
 -keep class * extends androidx.startup.Initializer { *; }
 -keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-keepclassmembers class * extends com.getcapacitor.Plugin { @com.getcapacitor.PluginMethod <methods>; }
+-keepclassmembers class * extends com.getcapacitor.Plugin { @com.getcapacitor.annotation.PermissionCallback <methods>; }

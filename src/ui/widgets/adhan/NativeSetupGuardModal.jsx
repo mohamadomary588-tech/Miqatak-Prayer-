@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   AlertTriangle,
   BatteryCharging,
@@ -10,7 +10,6 @@ import {
   ShieldAlert,
   X,
 } from "lucide-react";
-import { useTranslation } from "@brain/i18n/useTranslation.js";
 import {
   confirmAutoStartEnabled,
   dismissNativeSetupModal,
@@ -24,55 +23,68 @@ import {
 } from "@tools/native/nativeReliabilityTracker.js";
 import { NATIVE_SYNC_REQUEST_EVENT } from "./NativeAdhanSyncController.jsx";
 
-function formatTemplate(template, vars) {
-  let out = String(template || "");
-  for (const [key, val] of Object.entries(vars)) {
-    out = out.replaceAll(`{${key}}`, String(val));
-  }
-  return out;
-}
+const AR_COPY = Object.freeze({
+  modalTitle: "إعدادات مطلوبة لعمل الأذان والتطبيق مغلق",
+  modalSubtitle:
+    "يقوم نظام أندرويد بتقييد التطبيقات في الخلفية افتراضياً. فعّل هذه الأذونات الثلاثة ليصدح الأذان في وقته بدقة حتى عند إغلاق التطبيق ودون إنترنت.",
+  closeLabel: "إغلاق نافذة الإعداد",
+  statusReady: "مُفعّل",
+  statusSkipped: "تم التخطي",
+  statusRequired: "مطلوب",
+  skipBtn: "تخطي",
+  recheckBtn: "إعادة فحص الحالة",
+  allReadyDoneBtn: "اكتمل الإعداد — متابعة",
+  skipForNowBtn: "تخطي المتبقي",
+  skipRiskPrefix: "تنبيه مهم عند التخطي:",
+  turnOnInsteadBtn: "تفعيل الآن",
+  confirmSkipPillarBtn: "تأكيد التخطي",
+  skipAllWarningTitle: "قد لا يعمل الأذان في وقته إذا تخطيت هذه الإعدادات:",
+  stayAndFixBtn: "الرجوع وإكمال التفعيل",
+  confirmSkipAnywayBtn: "متابعة مع التخطي",
+  confirmAutoStartDoneBtn: "نعم، فعّلت التشغيل التلقائي",
+  autoStartHint:
+    "فعّل خيار «التشغيل التلقائي» لتطبيق ميقاتك ثم اضغط زر الرجوع واضغط «نعم، فعّلت التشغيل التلقائي».",
+  openFailedNotice:
+    "تعذّر فتح شاشة الإعدادات تلقائياً. افتح إعدادات الهاتف ← التطبيقات ← ميقاتك ثم ارجع هنا وسيتم التحقق تلقائياً.",
+});
 
 const PILLAR_CONFIG = [
   {
     id: "notifications",
     icon: BellRing,
-    titleKey: "nativeSetup.pillarNotifTitle",
-    descKey: "nativeSetup.pillarNotifDesc",
-    actionKey: "nativeSetup.pillarNotifAction",
-    riskKey: "nativeSetup.pillarNotifRisk",
+    title: "تفعيل الإشعارات",
+    desc: "يسمح لتطبيق ميقاتك بعرض تنبيهات الصلاة على شاشة القفل وتشغيل صوت المؤذن المختار.",
+    action: "تفعيل الإشعارات",
+    risk: "بدون إذن الإشعارات لن تظهر تنبيهات الصلاة ولن تسمع صوت الأذان.",
   },
   {
     id: "batteryOptimization",
     icon: BatteryCharging,
-    titleKey: "nativeSetup.pillarBatteryTitle",
-    descKey: "nativeSetup.pillarBatteryDesc",
-    actionKey: "nativeSetup.pillarBatteryAction",
-    riskKey: "nativeSetup.pillarBatteryRisk",
+    title: "إلغاء قيود البطارية",
+    desc: "يستثني تطبيق ميقاتك من توفير البطارية (اختر «بلا قيود») ليعمل الأذان في الدقيقة الصحيحة.",
+    action: "إلغاء قيود البطارية",
+    risk: "تقييد البطارية يؤخّر الأذان أو يمنعه من العمل عند قفل الشاشة.",
   },
   {
     id: "autoStart",
     icon: Cpu,
-    titleKey: "nativeSetup.pillarAutoStartTitle",
-    descKey: "nativeSetup.pillarAutoStartDesc",
-    actionKey: "nativeSetup.pillarAutoStartAction",
-    riskKey: "nativeSetup.pillarAutoStartRisk",
+    title: "السماح بالتشغيل التلقائي في الخلفية",
+    desc: "يسمح لتطبيق ميقاتك بإعادة تشغيل تنبيهات الأذان بعد إغلاق التطبيق تماماً أو إعادة تشغيل الهاتف.",
+    action: "فتح إعدادات التشغيل التلقائي",
+    risk: "بدون التشغيل التلقائي قد يوقف النظام الأذان بعد إغلاق التطبيق أو إعادة تشغيل الهاتف.",
   },
 ];
 
 export function NativeSetupGuardModal() {
-  const { t } = useTranslation();
   const state = useSyncExternalStore(
     subscribeNativeReliability,
     getNativeReliabilitySnapshot,
     getNativeReliabilitySnapshot,
   );
 
-  // Holds either a single pillar id or "all" when the user taps Skip to show the red warning first
   const [pendingSkipTarget, setPendingSkipTarget] = useState(null);
-
-  if (!state.supported || !state.modalOpen) {
-    return null;
-  }
+  const [busyPillar, setBusyPillar] = useState(null);
+  const [actionError, setActionError] = useState("");
 
   const triggerResync = () => {
     window.dispatchEvent(
@@ -82,20 +94,86 @@ export function NativeSetupGuardModal() {
     );
   };
 
+  // Automatically re-check OS permissions the moment the user returns from Android/MIUI Settings
+  useEffect(() => {
+    if (!state.supported || !state.modalOpen) return undefined;
+
+    let settleTimer = null;
+    let appListenerHandle = null;
+    let active = true;
+
+    const handleResumeCheck = () => {
+      if (!active) return;
+      refreshNativeReliability().then(() => {
+        if (active) triggerResync();
+      });
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        if (!active) return;
+        refreshNativeReliability().then(() => {
+          if (active) triggerResync();
+        });
+      }, 400);
+    };
+
+    const handleVisibility = () => {
+      if (!document.hidden) handleResumeCheck();
+    };
+
+    window.addEventListener("focus", handleResumeCheck);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    import("@capacitor/app")
+      .then(({ App }) =>
+        App.addListener("appStateChange", ({ isActive }) => {
+          if (isActive) handleResumeCheck();
+        }),
+      )
+      .then((handle) => {
+        if (active) {
+          appListenerHandle = handle;
+        } else {
+          handle?.remove?.();
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+      clearTimeout(settleTimer);
+      window.removeEventListener("focus", handleResumeCheck);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      appListenerHandle?.remove?.();
+    };
+  }, [state.supported, state.modalOpen]);
+
+  if (!state.supported || !state.modalOpen) {
+    return null;
+  }
+
   const handlePrimaryAction = async (pillarId) => {
     setPendingSkipTarget(null);
-    if (pillarId === "notifications") {
-      await runEnableNotificationsAction();
-      triggerResync();
-      return;
-    }
-    if (pillarId === "batteryOptimization") {
-      await runDisableBatteryOptimizationAction();
-      triggerResync();
-      return;
-    }
-    if (pillarId === "autoStart") {
-      await runOpenAutoStartAction();
+    setActionError("");
+    setBusyPillar(pillarId);
+    try {
+      if (pillarId === "notifications") {
+        const res = await runEnableNotificationsAction();
+        triggerResync();
+        if (!res?.opened) setActionError(AR_COPY.openFailedNotice);
+        return;
+      }
+      if (pillarId === "batteryOptimization") {
+        const res = await runDisableBatteryOptimizationAction();
+        triggerResync();
+        if (!res?.opened) setActionError(AR_COPY.openFailedNotice);
+        return;
+      }
+      if (pillarId === "autoStart") {
+        const res = await runOpenAutoStartAction();
+        if (!res?.opened) setActionError(AR_COPY.openFailedNotice);
+      }
+    } finally {
+      setBusyPillar(null);
     }
   };
 
@@ -122,10 +200,12 @@ export function NativeSetupGuardModal() {
 
   return (
     <div
+      dir="rtl"
+      lang="ar"
       role="dialog"
       aria-modal="true"
       aria-labelledby="mq-native-setup-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-xs sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 text-right backdrop-blur-xs sm:items-center sm:p-6"
     >
       <div className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-border-subtle bg-surface shadow-2xl">
         {/* Header */}
@@ -134,27 +214,24 @@ export function NativeSetupGuardModal() {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-emerald/35 bg-accent-emerald/15 px-2.5 py-0.5 text-[11px] font-bold text-accent-emerald">
               <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
-                {formatTemplate(t("nativeSetup.progressBadge"), {
-                  done: state.completedCount,
-                  total: state.totalCount,
-                })}
+                اكتمل {state.completedCount} من {state.totalCount}
               </span>
             </span>
             <h2
               id="mq-native-setup-title"
               className="mt-2 text-base font-extrabold text-ink-primary"
             >
-              {t("nativeSetup.modalTitle")}
+              {AR_COPY.modalTitle}
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-              {t("nativeSetup.modalSubtitle")}
+              {AR_COPY.modalSubtitle}
             </p>
           </div>
 
           <button
             type="button"
             onClick={handleCloseAttempt}
-            aria-label={t("nativeSetup.closeLabel")}
+            aria-label={AR_COPY.closeLabel}
             className="touch-manipulation inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -163,7 +240,15 @@ export function NativeSetupGuardModal() {
 
         {/* Body */}
         <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
-          {/* Consolidated red consequence popup when trying to skip/close incomplete */}
+          {actionError && (
+            <div
+              role="alert"
+              className="rounded-2xl border border-amber-500/60 bg-amber-500/12 px-3.5 py-2.5 text-[11px] font-semibold leading-relaxed text-amber-700 dark:text-amber-200"
+            >
+              {actionError}
+            </div>
+          )}
+
           {pendingSkipTarget === "all" && state.missingPillars.length > 0 && (
             <div
               role="alert"
@@ -176,12 +261,12 @@ export function NativeSetupGuardModal() {
                 />
                 <div className="min-w-0">
                   <p className="text-xs font-extrabold text-red-700 dark:text-red-300">
-                    {t("nativeSetup.skipAllWarningTitle")}
+                    {AR_COPY.skipAllWarningTitle}
                   </p>
                   <ul className="mt-1.5 list-disc space-y-1 ps-4 text-[11px] leading-relaxed">
                     {state.missingPillars.map((id) => {
                       const cfg = PILLAR_CONFIG.find((p) => p.id === id);
-                      return <li key={id}>{t(cfg.riskKey)}</li>;
+                      return <li key={id}>{cfg.risk}</li>;
                     })}
                   </ul>
                 </div>
@@ -192,14 +277,14 @@ export function NativeSetupGuardModal() {
                   onClick={() => setPendingSkipTarget(null)}
                   className="touch-manipulation inline-flex min-h-9 flex-1 items-center justify-center rounded-xl bg-accent-emerald px-3 text-xs font-bold text-white"
                 >
-                  {t("nativeSetup.stayAndFixBtn")}
+                  {AR_COPY.stayAndFixBtn}
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirmSkipAll}
                   className="touch-manipulation inline-flex min-h-9 flex-1 items-center justify-center rounded-xl border border-red-500/60 bg-red-600 px-3 text-xs font-bold text-white"
                 >
-                  {t("nativeSetup.confirmSkipAnywayBtn")}
+                  {AR_COPY.confirmSkipAnywayBtn}
                 </button>
               </div>
             </div>
@@ -212,13 +297,14 @@ export function NativeSetupGuardModal() {
             const isSkipped = status === "skipped";
             const isAwaitingConfirm = status === "awaiting_confirm";
             const showingSkipAlert = pendingSkipTarget === pillar.id;
+            const isBusy = busyPillar === pillar.id;
 
             return (
               <div
                 key={pillar.id}
                 className={`rounded-2xl border p-3.5 transition-colors ${
                   isDone
-                    ? "border-accent-emerald/45 bg-accent-emerald/8"
+                    ? "border-accent-emerald/55 bg-accent-emerald/10"
                     : isSkipped || showingSkipAlert
                       ? "border-red-500/65 bg-red-500/8"
                       : "border-border-subtle bg-surface-elevated"
@@ -232,7 +318,7 @@ export function NativeSetupGuardModal() {
                           ? "bg-accent-emerald text-white"
                           : isSkipped
                             ? "bg-red-600 text-white"
-                            : "bg-surface text-accent-emerald border border-border-subtle"
+                            : "border border-border-subtle bg-surface text-accent-emerald"
                       }`}
                     >
                       {isDone ? (
@@ -243,41 +329,46 @@ export function NativeSetupGuardModal() {
                     </span>
                     <div className="min-w-0">
                       <p className="text-xs font-extrabold text-ink-primary">
-                        {idx + 1}. {t(pillar.titleKey)}
+                        {idx + 1}. {pillar.title}
                       </p>
                       <p className="mt-0.5 text-[11px] leading-relaxed text-ink-muted">
-                        {t(pillar.descKey)}
+                        {pillar.desc}
                       </p>
                     </div>
                   </div>
 
                   <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                       isDone
-                        ? "bg-accent-emerald/15 text-accent-emerald"
+                        ? "bg-accent-emerald/20 text-accent-emerald"
                         : isSkipped
                           ? "bg-red-600 text-white"
                           : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
                     }`}
                   >
                     {isDone
-                      ? t("nativeSetup.statusReady")
+                      ? AR_COPY.statusReady
                       : isSkipped
-                        ? t("nativeSetup.statusSkipped")
-                        : t("nativeSetup.statusRequired")}
+                        ? AR_COPY.statusSkipped
+                        : AR_COPY.statusRequired}
                   </span>
                 </div>
 
-                {/* Inline red consequence warning if user tapped Skip or already skipped this pillar */}
+                {pillar.id === "autoStart" && isAwaitingConfirm && !isDone && (
+                  <p className="mt-2 rounded-xl border border-accent-emerald/35 bg-accent-emerald/10 px-3 py-2 text-[11px] font-medium leading-relaxed text-accent-emerald">
+                    {AR_COPY.autoStartHint}
+                  </p>
+                )}
+
                 {(showingSkipAlert || isSkipped) && !isDone && (
                   <div
                     role="alert"
                     className="mt-2.5 rounded-xl border border-red-500/60 bg-red-500/12 px-3 py-2 text-[11px] font-medium leading-relaxed text-red-700 dark:text-red-200"
                   >
                     <p className="font-bold text-red-700 dark:text-red-300">
-                      {t("nativeSetup.skipRiskPrefix")}
+                      {AR_COPY.skipRiskPrefix}
                     </p>
-                    <p className="mt-0.5">{t(pillar.riskKey)}</p>
+                    <p className="mt-0.5">{pillar.risk}</p>
                     {showingSkipAlert && (
                       <div className="mt-2 flex gap-2">
                         <button
@@ -285,14 +376,14 @@ export function NativeSetupGuardModal() {
                           onClick={() => handlePrimaryAction(pillar.id)}
                           className="touch-manipulation inline-flex min-h-8 flex-1 items-center justify-center rounded-lg bg-accent-emerald px-2.5 text-[11px] font-bold text-white"
                         >
-                          {t("nativeSetup.turnOnInsteadBtn")}
+                          {AR_COPY.turnOnInsteadBtn}
                         </button>
                         <button
                           type="button"
                           onClick={() => handleConfirmSkipPillar(pillar.id)}
                           className="touch-manipulation inline-flex min-h-8 flex-1 items-center justify-center rounded-lg bg-red-600 px-2.5 text-[11px] font-bold text-white"
                         >
-                          {t("nativeSetup.confirmSkipPillarBtn")}
+                          {AR_COPY.confirmSkipPillarBtn}
                         </button>
                       </div>
                     )}
@@ -303,14 +394,15 @@ export function NativeSetupGuardModal() {
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
                       type="button"
+                      disabled={isBusy}
                       onClick={() => handlePrimaryAction(pillar.id)}
-                      className="touch-manipulation inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent-emerald px-3 text-xs font-bold text-white transition-opacity hover:opacity-90"
+                      className="touch-manipulation inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent-emerald px-3 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
                     >
                       <ExternalLink
                         className="h-3.5 w-3.5"
                         aria-hidden="true"
                       />
-                      <span>{t(pillar.actionKey)}</span>
+                      <span>{pillar.action}</span>
                     </button>
 
                     {pillar.id === "autoStart" && isAwaitingConfirm && (
@@ -326,7 +418,7 @@ export function NativeSetupGuardModal() {
                           className="h-3.5 w-3.5"
                           aria-hidden="true"
                         />
-                        <span>{t("nativeSetup.confirmAutoStartDoneBtn")}</span>
+                        <span>{AR_COPY.confirmAutoStartDoneBtn}</span>
                       </button>
                     )}
 
@@ -336,7 +428,7 @@ export function NativeSetupGuardModal() {
                         onClick={() => setPendingSkipTarget(pillar.id)}
                         className="touch-manipulation inline-flex min-h-9 items-center justify-center rounded-xl border border-border-subtle bg-surface px-3 text-[11px] font-semibold text-ink-muted hover:border-red-500/50 hover:text-red-500"
                       >
-                        {t("nativeSetup.skipBtn")}
+                        {AR_COPY.skipBtn}
                       </button>
                     )}
                   </div>
@@ -360,7 +452,7 @@ export function NativeSetupGuardModal() {
               className={`h-3.5 w-3.5 ${state.refreshing ? "animate-spin" : ""}`}
               aria-hidden="true"
             />
-            <span>{t("nativeSetup.recheckBtn")}</span>
+            <span>{AR_COPY.recheckBtn}</span>
           </button>
 
           {state.allReady ? (
@@ -373,7 +465,7 @@ export function NativeSetupGuardModal() {
               className="touch-manipulation inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-accent-emerald px-4 text-xs font-bold text-white"
             >
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              <span>{t("nativeSetup.allReadyDoneBtn")}</span>
+              <span>{AR_COPY.allReadyDoneBtn}</span>
             </button>
           ) : (
             <button
@@ -381,7 +473,7 @@ export function NativeSetupGuardModal() {
               onClick={() => setPendingSkipTarget("all")}
               className="touch-manipulation inline-flex min-h-9 items-center rounded-xl border border-red-500/45 bg-red-500/10 px-3.5 text-xs font-bold text-red-600 dark:text-red-300"
             >
-              {t("nativeSetup.skipForNowBtn")}
+              {AR_COPY.skipForNowBtn}
             </button>
           )}
         </div>

@@ -1,6 +1,7 @@
 import * as z from "zod";
 import {
   openNativeAutoStartSettings,
+  openNativeExactAlarmSystemSettings,
   openNativeNotificationSettings,
   queryNativeDeviceSetupStatus,
   requestNativeIgnoreBatteryOptimizations,
@@ -83,8 +84,12 @@ export function evaluateReliabilityState(osStatus, persisted) {
       ? "skipped"
       : "pending";
 
+  const exactAlarmBlocked = osStatus.exactAlarmAllowed === false;
+
   let autoStartStatus;
-  if (!osStatus.oemRequiresAutoStart) {
+  if (exactAlarmBlocked) {
+    autoStartStatus = skippedSet.has("autoStart") ? "skipped" : "pending";
+  } else if (!osStatus.oemRequiresAutoStart) {
     autoStartStatus = "not_required";
   } else if (persisted?.autoStartConfirmed) {
     autoStartStatus = "granted";
@@ -132,6 +137,7 @@ const listeners = new Set();
 let persistedState = loadPersistedSetup();
 let osState = {
   supported: isAndroidNative(),
+  bridgeAvailable: true,
   notificationsEnabled: !isAndroidNative(),
   batteryOptimizationIgnored: !isAndroidNative(),
   exactAlarmAllowed: true,
@@ -142,7 +148,8 @@ let osState = {
   hasDirectAutoStartScreen: false,
 };
 
-let modalOpen = isAndroidNative() && persistedState.onboardingDismissedAt === null;
+let modalOpen =
+  isAndroidNative() && persistedState.onboardingDismissedAt === null;
 let initialized = false;
 let refreshing = false;
 
@@ -199,7 +206,6 @@ export async function refreshNativeReliability({ allowAutoOpen = false } = {}) {
   try {
     osState = await queryNativeDeviceSetupStatus();
 
-    // Auto-clear skipped flags if user subsequently fixed them in Android Settings
     const nextSkipped = persistedState.skippedPillars.filter((id) => {
       if (id === "notifications" && osState.notificationsEnabled) return false;
       if (id === "batteryOptimization" && osState.batteryOptimizationIgnored) {
@@ -207,6 +213,7 @@ export async function refreshNativeReliability({ allowAutoOpen = false } = {}) {
       }
       if (
         id === "autoStart" &&
+        osState.exactAlarmAllowed !== false &&
         (!osState.oemRequiresAutoStart || persistedState.autoStartConfirmed)
       ) {
         return false;
@@ -285,25 +292,51 @@ export function confirmAutoStartEnabled() {
 }
 
 export async function runEnableNotificationsAction() {
-  const result = await requestNativeAdhanPermission();
-  const after = await refreshNativeReliability();
-  if (result === "denied" || !after.os.notificationsEnabled) {
-    await openNativeNotificationSettings();
+  let permissionResult;
+  try {
+    permissionResult = await requestNativeAdhanPermission();
+  } catch {
+    permissionResult = "denied";
   }
-  return snapshot;
+
+  const after = await refreshNativeReliability();
+  if (after.os.notificationsEnabled) {
+    return { opened: true, grantedDirectly: true, snapshot: after };
+  }
+
+  const openRes = await openNativeNotificationSettings();
+  return {
+    opened: Boolean(openRes?.opened),
+    grantedDirectly: permissionResult === "granted",
+    snapshot,
+  };
 }
 
 export async function runDisableBatteryOptimizationAction() {
-  await requestNativeIgnoreBatteryOptimizations();
-  return refreshNativeReliability();
+  const openRes = await requestNativeIgnoreBatteryOptimizations();
+  const after = await refreshNativeReliability();
+  return {
+    opened: Boolean(openRes?.opened || openRes?.alreadyIgnored),
+    snapshot: after,
+  };
 }
 
 export async function runOpenAutoStartAction() {
-  persistedState = {
-    ...persistedState,
-    autoStartOpened: true,
-  };
-  savePersistedSetup(persistedState);
-  notify();
-  return openNativeAutoStartSettings();
+  if (osState.exactAlarmAllowed === false) {
+    const exactRes = await openNativeExactAlarmSystemSettings();
+    if (exactRes?.opened) {
+      return { opened: true, step: "exact_alarm" };
+    }
+  }
+
+  const res = await openNativeAutoStartSettings();
+  if (res?.opened) {
+    persistedState = {
+      ...persistedState,
+      autoStartOpened: true,
+    };
+    savePersistedSetup(persistedState);
+    notify();
+  }
+  return res;
 }

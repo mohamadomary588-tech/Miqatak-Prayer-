@@ -37,6 +37,7 @@ const OPTIONAL_FEATURES = ["android.hardware.location.gps"];
 
 const OEM_QUERY_PACKAGES = [
   "com.miui.securitycenter",
+  "com.miui.powerkeeper",
   "com.huawei.systemmanager",
   "com.coloros.safecenter",
   "com.oplus.battery",

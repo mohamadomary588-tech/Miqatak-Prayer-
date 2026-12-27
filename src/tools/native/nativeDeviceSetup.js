@@ -31,6 +31,7 @@ export async function queryNativeDeviceSetupStatus() {
   if (!isNativePlatform()) {
     return {
       supported: false,
+      bridgeAvailable: true,
       notificationsEnabled: true,
       batteryOptimizationIgnored: true,
       exactAlarmAllowed: true,
@@ -45,6 +46,7 @@ export async function queryNativeDeviceSetupStatus() {
   if (!isAndroidNative()) {
     return {
       supported: true,
+      bridgeAvailable: true,
       notificationsEnabled: false,
       batteryOptimizationIgnored: true,
       exactAlarmAllowed: true,
@@ -64,6 +66,7 @@ export async function queryNativeDeviceSetupStatus() {
     const res = await withTimeout(plugin.getDeviceSetupStatus(), 5000);
     return {
       supported: true,
+      bridgeAvailable: true,
       notificationsEnabled: Boolean(res?.notificationsEnabled),
       batteryOptimizationIgnored: Boolean(res?.batteryOptimizationIgnored),
       exactAlarmAllowed: Boolean(res?.exactAlarmAllowed),
@@ -76,6 +79,7 @@ export async function queryNativeDeviceSetupStatus() {
   } catch {
     return {
       supported: true,
+      bridgeAvailable: false,
       notificationsEnabled: false,
       batteryOptimizationIgnored: false,
       exactAlarmAllowed: false,
@@ -89,25 +93,41 @@ export async function queryNativeDeviceSetupStatus() {
 }
 
 export async function openNativeNotificationSettings() {
-  const plugin = await getDeviceSetupPlugin();
-  if (!plugin) return { opened: false };
-  return plugin.openNotificationSettings();
+  try {
+    const plugin = await getDeviceSetupPlugin();
+    if (!plugin) return { opened: false };
+    return await withTimeout(plugin.openNotificationSettings(), 5000);
+  } catch {
+    return { opened: false };
+  }
 }
 
 export async function requestNativeIgnoreBatteryOptimizations() {
-  const plugin = await getDeviceSetupPlugin();
-  if (!plugin) return { opened: false, usedFallback: true };
-  return plugin.requestIgnoreBatteryOptimizations();
+  try {
+    const plugin = await getDeviceSetupPlugin();
+    if (!plugin) return { opened: false, usedFallback: true };
+    return await withTimeout(plugin.requestIgnoreBatteryOptimizations(), 5000);
+  } catch {
+    return { opened: false, usedFallback: true };
+  }
 }
 
 export async function openNativeExactAlarmSystemSettings() {
-  const plugin = await getDeviceSetupPlugin();
-  if (!plugin) return { opened: false };
-  return plugin.openExactAlarmSettings();
+  try {
+    const plugin = await getDeviceSetupPlugin();
+    if (!plugin) return { opened: false };
+    return await withTimeout(plugin.openExactAlarmSettings(), 5000);
+  } catch {
+    return { opened: false };
+  }
 }
 
 export async function openNativeAutoStartSettings() {
-  const plugin = await getDeviceSetupPlugin();
-  if (!plugin) return { opened: false, usedFallback: true, component: "" };
-  return plugin.openAutoStartSettings();
+  try {
+    const plugin = await getDeviceSetupPlugin();
+    if (!plugin) return { opened: false, usedFallback: true, component: "" };
+    return await withTimeout(plugin.openAutoStartSettings(), 5000);
+  } catch {
+    return { opened: false, usedFallback: true, component: "" };
+  }
 }

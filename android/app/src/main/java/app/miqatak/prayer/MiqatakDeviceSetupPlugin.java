@@ -1,5 +1,7 @@
 package app.miqatak.prayer;
 
+import android.Manifest;
+import android.app.Activity;
 import android.app.AlarmManager;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
@@ -11,6 +13,7 @@ import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -44,10 +47,14 @@ public class MiqatakDeviceSetupPlugin extends Plugin {
             { "com.meizu.safe", "com.meizu.safe.permission.SmartBGActivity" }
     };
 
-    private boolean isAggressiveOem(String manufacturerLower) {
+    private boolean isXiaomiFamily(String manufacturerLower) {
         return manufacturerLower.contains("xiaomi")
                 || manufacturerLower.contains("redmi")
-                || manufacturerLower.contains("poco")
+                || manufacturerLower.contains("poco");
+    }
+
+    private boolean isAggressiveOem(String manufacturerLower) {
+        return isXiaomiFamily(manufacturerLower)
                 || manufacturerLower.contains("huawei")
                 || manufacturerLower.contains("honor")
                 || manufacturerLower.contains("oppo")
@@ -65,7 +72,6 @@ public class MiqatakDeviceSetupPlugin extends Plugin {
     private Intent buildAppDetailsIntent(Context context) {
         Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
         intent.setData(Uri.parse("package:" + context.getPackageName()));
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return intent;
     }
 
@@ -74,7 +80,21 @@ public class MiqatakDeviceSetupPlugin extends Plugin {
         return pm != null && intent.resolveActivity(pm) != null;
     }
 
-    private boolean startIntentDirectly(Context context, Intent intent) {
+    private boolean startIntentSafely(Intent intent) {
+        Activity activity = getActivity();
+        if (activity != null) {
+            try {
+                activity.startActivity(intent);
+                return true;
+            } catch (ActivityNotFoundException | SecurityException ignored) {
+                // Fall through to context attempt
+            } catch (Exception ignored) {
+                // Fall through to context attempt
+            }
+        }
+        Context context = getContext();
+        if (context == null)
+            return false;
         try {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(intent);
@@ -92,6 +112,11 @@ public class MiqatakDeviceSetupPlugin extends Plugin {
         String pkg = context.getPackageName();
 
         boolean notificationsEnabled = NotificationManagerCompat.from(context).areNotificationsEnabled();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            boolean postGranted = ContextCompat.checkSelfPermission(
+                    context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+            notificationsEnabled = notificationsEnabled && postGranted;
+        }
 
         boolean batteryOptimizationIgnored = true;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -132,20 +157,37 @@ public class MiqatakDeviceSetupPlugin extends Plugin {
     @PluginMethod
     public void openNotificationSettings(PluginCall call) {
         Context context = getContext();
+        String pkg = context.getPackageName();
+        int uid = context.getApplicationInfo().uid;
         boolean opened = false;
+        String target = "";
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
-            intent.putExtra(Settings.EXTRA_APP_PACKAGE, context.getPackageName());
-            opened = startIntentDirectly(context, intent);
+            intent.putExtra(Settings.EXTRA_APP_PACKAGE, pkg);
+            intent.putExtra("app_package", pkg);
+            intent.putExtra("app_uid", uid);
+            opened = startIntentSafely(intent);
+            if (opened)
+                target = "ACTION_APP_NOTIFICATION_SETTINGS";
+        } else {
+            Intent intent = new Intent("android.settings.APP_NOTIFICATION_SETTINGS");
+            intent.putExtra("app_package", pkg);
+            intent.putExtra("app_uid", uid);
+            opened = startIntentSafely(intent);
+            if (opened)
+                target = "APP_NOTIFICATION_SETTINGS_LEGACY";
         }
 
         if (!opened) {
-            opened = startIntentDirectly(context, buildAppDetailsIntent(context));
+            opened = startIntentSafely(buildAppDetailsIntent(context));
+            if (opened)
+                target = "ACTION_APPLICATION_DETAILS_SETTINGS";
         }
 
         JSObject ret = new JSObject();
         ret.put("opened", opened);
+        ret.put("target", target);
         call.resolve(ret);
     }
 
@@ -153,29 +195,69 @@ public class MiqatakDeviceSetupPlugin extends Plugin {
     public void requestIgnoreBatteryOptimizations(PluginCall call) {
         Context context = getContext();
         String pkg = context.getPackageName();
+        String manufacturerLower = (Build.MANUFACTURER != null ? Build.MANUFACTURER : "").toLowerCase(Locale.US);
         boolean opened = false;
         boolean usedFallback = false;
+        String target = "";
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+            if (pm != null && pm.isIgnoringBatteryOptimizations(pkg)) {
+                JSObject ret = new JSObject();
+                ret.put("opened", true);
+                ret.put("alreadyIgnored", true);
+                ret.put("usedFallback", false);
+                ret.put("target", "ALREADY_IGNORED");
+                call.resolve(ret);
+                return;
+            }
+
+            // 1. Direct system dialog (works when REQUEST_IGNORE_BATTERY_OPTIMIZATIONS is
+            // in Manifest)
             Intent direct = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
             direct.setData(Uri.parse("package:" + pkg));
-            opened = startIntentDirectly(context, direct);
+            if (canResolveIntent(context, direct)) {
+                opened = startIntentSafely(direct);
+                if (opened)
+                    target = "ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS";
+            }
 
+            // 2. MIUI / HyperOS direct per-app battery saver ("No restrictions") screen
+            if (!opened && isXiaomiFamily(manufacturerLower)) {
+                Intent miuiBattery = new Intent();
+                miuiBattery.setComponent(new ComponentName(
+                        "com.miui.powerkeeper",
+                        "com.miui.powerkeeper.ui.HiddenAppsConfigActivity"));
+                miuiBattery.putExtra("package_name", pkg);
+                miuiBattery.putExtra("package_label", "Miqatak");
+                opened = startIntentSafely(miuiBattery);
+                if (opened)
+                    target = "MIUI_HIDDEN_APPS_BATTERY";
+            }
+
+            // 3. Standard Android Battery Optimization list
             if (!opened) {
                 usedFallback = true;
                 Intent listIntent = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
-                opened = startIntentDirectly(context, listIntent);
+                opened = startIntentSafely(listIntent);
+                if (opened)
+                    target = "ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS";
             }
         }
 
+        // 4. Guaranteed App Info fallback
         if (!opened) {
             usedFallback = true;
-            opened = startIntentDirectly(context, buildAppDetailsIntent(context));
+            opened = startIntentSafely(buildAppDetailsIntent(context));
+            if (opened)
+                target = "ACTION_APPLICATION_DETAILS_SETTINGS";
         }
 
         JSObject ret = new JSObject();
         ret.put("opened", opened);
+        ret.put("alreadyIgnored", false);
         ret.put("usedFallback", usedFallback);
+        ret.put("target", target);
         call.resolve(ret);
     }
 
@@ -187,11 +269,11 @@ public class MiqatakDeviceSetupPlugin extends Plugin {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
             intent.setData(Uri.parse("package:" + context.getPackageName()));
-            opened = startIntentDirectly(context, intent);
+            opened = startIntentSafely(intent);
         }
 
         if (!opened) {
-            opened = startIntentDirectly(context, buildAppDetailsIntent(context));
+            opened = startIntentSafely(buildAppDetailsIntent(context));
         }
 
         JSObject ret = new JSObject();
@@ -202,6 +284,8 @@ public class MiqatakDeviceSetupPlugin extends Plugin {
     @PluginMethod
     public void openAutoStartSettings(PluginCall call) {
         Context context = getContext();
+        String pkg = context.getPackageName();
+        String manufacturerLower = (Build.MANUFACTURER != null ? Build.MANUFACTURER : "").toLowerCase(Locale.US);
         boolean opened = false;
         boolean usedFallback = false;
         String matchedComponent = "";
@@ -209,16 +293,27 @@ public class MiqatakDeviceSetupPlugin extends Plugin {
         for (String[] comp : OEM_AUTOSTART_COMPONENTS) {
             Intent intent = new Intent();
             intent.setComponent(new ComponentName(comp[0], comp[1]));
-            if (startIntentDirectly(context, intent)) {
+            if (canResolveIntent(context, intent) && startIntentSafely(intent)) {
                 opened = true;
                 matchedComponent = comp[0] + "/" + comp[1];
                 break;
             }
         }
 
+        if (!opened && isXiaomiFamily(manufacturerLower)) {
+            Intent miuiPerm = new Intent("miui.intent.action.APP_PERM_EDITOR");
+            miuiPerm.putExtra("extra_pkgname", pkg);
+            if (startIntentSafely(miuiPerm)) {
+                opened = true;
+                matchedComponent = "miui.intent.action.APP_PERM_EDITOR";
+            }
+        }
+
         if (!opened) {
             usedFallback = true;
-            opened = startIntentDirectly(context, buildAppDetailsIntent(context));
+            opened = startIntentSafely(buildAppDetailsIntent(context));
+            if (opened)
+                matchedComponent = "ACTION_APPLICATION_DETAILS_SETTINGS";
         }
 
         JSObject ret = new JSObject();
