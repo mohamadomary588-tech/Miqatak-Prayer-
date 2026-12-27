@@ -2,9 +2,10 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { miqatakPrecachePlugin } from './scripts/vite-precache-plugin.mjs';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), miqatakPrecachePlugin()],
   resolve: {
     alias: {
       '@brain': fileURLToPath(new URL('./src/brain', import.meta.url)),
