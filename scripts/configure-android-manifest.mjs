@@ -115,11 +115,11 @@ if (fs.existsSync(appBuildGradlePath)) {
   if (!gradle.includes("androidx.work:work-runtime")) {
     gradle = gradle.replace(
       "dependencies {",
-      'dependencies {\n    implementation "androidx.work:work-runtime:2.10.0"',
+      'dependencies {\n    implementation "androidx.work:work-runtime:2.11.2"',
     );
     fs.writeFileSync(appBuildGradlePath, gradle, "utf8");
     console.log(
-      "Added androidx.work:work-runtime:2.10.0 to android/app/build.gradle.",
+      "Added androidx.work:work-runtime:2.11.2 to android/app/build.gradle.",
     );
   }
 }

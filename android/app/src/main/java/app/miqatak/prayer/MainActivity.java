@@ -12,6 +12,6 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(MiqatakAppUpdaterPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        MiqatakUpdateCheckWorker.schedulePeriodicCheck(getApplicationContext());
+        try { MiqatakUpdateCheckWorker.schedulePeriodicCheck(getApplicationContext()); } catch (Throwable ignored) {}
     }
 }
