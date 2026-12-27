@@ -94,26 +94,28 @@ export function NativeSetupGuardModal() {
     );
   };
 
-  // Automatically re-check OS permissions the moment the user returns from Android/MIUI Settings
+  // Multi-pass resume re-check so MIUI/Android permission updates flip green automatically
   useEffect(() => {
     if (!state.supported || !state.modalOpen) return undefined;
 
-    let settleTimer = null;
+    let timerA = null;
+    let timerB = null;
     let appListenerHandle = null;
     let active = true;
 
-    const handleResumeCheck = () => {
+    const runCheck = () => {
       if (!active) return;
       refreshNativeReliability().then(() => {
         if (active) triggerResync();
       });
-      clearTimeout(settleTimer);
-      settleTimer = setTimeout(() => {
-        if (!active) return;
-        refreshNativeReliability().then(() => {
-          if (active) triggerResync();
-        });
-      }, 400);
+    };
+
+    const handleResumeCheck = () => {
+      runCheck();
+      clearTimeout(timerA);
+      clearTimeout(timerB);
+      timerA = setTimeout(runCheck, 450);
+      timerB = setTimeout(runCheck, 1100);
     };
 
     const handleVisibility = () => {
@@ -140,7 +142,8 @@ export function NativeSetupGuardModal() {
 
     return () => {
       active = false;
-      clearTimeout(settleTimer);
+      clearTimeout(timerA);
+      clearTimeout(timerB);
       window.removeEventListener("focus", handleResumeCheck);
       document.removeEventListener("visibilitychange", handleVisibility);
       appListenerHandle?.remove?.();
@@ -155,24 +158,29 @@ export function NativeSetupGuardModal() {
     setPendingSkipTarget(null);
     setActionError("");
     setBusyPillar(pillarId);
+
+    const safetyUnlock = setTimeout(() => {
+      setBusyPillar((prev) => (prev === pillarId ? null : prev));
+    }, 4500);
+
     try {
+      let res = null;
       if (pillarId === "notifications") {
-        const res = await runEnableNotificationsAction();
+        res = await runEnableNotificationsAction();
         triggerResync();
-        if (!res?.opened) setActionError(AR_COPY.openFailedNotice);
-        return;
-      }
-      if (pillarId === "batteryOptimization") {
-        const res = await runDisableBatteryOptimizationAction();
+      } else if (pillarId === "batteryOptimization") {
+        res = await runDisableBatteryOptimizationAction();
         triggerResync();
-        if (!res?.opened) setActionError(AR_COPY.openFailedNotice);
-        return;
+      } else if (pillarId === "autoStart") {
+        res = await runOpenAutoStartAction();
       }
-      if (pillarId === "autoStart") {
-        const res = await runOpenAutoStartAction();
-        if (!res?.opened) setActionError(AR_COPY.openFailedNotice);
+
+      if (!res?.opened) {
+        const suffix = res?.error ? ` (${res.error})` : "";
+        setActionError(`${AR_COPY.openFailedNotice}${suffix}`);
       }
     } finally {
+      clearTimeout(safetyUnlock);
       setBusyPillar(null);
     }
   };
@@ -240,6 +248,15 @@ export function NativeSetupGuardModal() {
 
         {/* Body */}
         <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
+          {!state.os.bridgeAvailable && state.os.bridgeError && (
+            <div
+              role="alert"
+              className="rounded-2xl border border-red-500/60 bg-red-500/12 px-3.5 py-2.5 text-[11px] font-semibold leading-relaxed text-red-700 dark:text-red-200"
+            >
+              تعذّر قراءة حالة أذونات النظام ({state.os.bridgeError})
+            </div>
+          )}
+
           {actionError && (
             <div
               role="alert"

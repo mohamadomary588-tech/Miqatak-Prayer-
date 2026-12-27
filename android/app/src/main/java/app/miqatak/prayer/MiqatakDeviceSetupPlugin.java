@@ -7,11 +7,13 @@ import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
+import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
@@ -23,6 +25,10 @@ import java.util.Locale;
 
 @CapacitorPlugin(name = "MiqatakDeviceSetup")
 public class MiqatakDeviceSetupPlugin extends Plugin {
+
+    private static final String PREFS_NAME = "miqatak_device_setup_prefs";
+    private static final String KEY_ASKED_RUNTIME_NOTIF = "asked_runtime_notif_v1";
+    private static final int REQ_CODE_POST_NOTIFICATIONS = 9101;
 
     private static final String[][] OEM_AUTOSTART_COMPONENTS = new String[][] {
             { "com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity" },
@@ -69,6 +75,16 @@ public class MiqatakDeviceSetupPlugin extends Plugin {
                 || manufacturerLower.contains("meizu");
     }
 
+    private boolean isNotificationsGranted(Context context) {
+        boolean enabled = NotificationManagerCompat.from(context).areNotificationsEnabled();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            boolean postGranted = ContextCompat.checkSelfPermission(
+                    context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+            return enabled && postGranted;
+        }
+        return enabled;
+    }
+
     private Intent buildAppDetailsIntent(Context context) {
         Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
         intent.setData(Uri.parse("package:" + context.getPackageName()));
@@ -87,9 +103,9 @@ public class MiqatakDeviceSetupPlugin extends Plugin {
                 activity.startActivity(intent);
                 return true;
             } catch (ActivityNotFoundException | SecurityException ignored) {
-                // Fall through to context attempt
+                // Fall through to context launch
             } catch (Exception ignored) {
-                // Fall through to context attempt
+                // Fall through to context launch
             }
         }
         Context context = getContext();
@@ -106,17 +122,39 @@ public class MiqatakDeviceSetupPlugin extends Plugin {
         }
     }
 
+    private String launchNotificationSettingsScreen(Context context) {
+        String pkg = context.getPackageName();
+        int uid = context.getApplicationInfo().uid;
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+            intent.putExtra(Settings.EXTRA_APP_PACKAGE, pkg);
+            intent.putExtra("app_package", pkg);
+            intent.putExtra("app_uid", uid);
+            if (startIntentSafely(intent)) {
+                return "ACTION_APP_NOTIFICATION_SETTINGS";
+            }
+        } else {
+            Intent intent = new Intent("android.settings.APP_NOTIFICATION_SETTINGS");
+            intent.putExtra("app_package", pkg);
+            intent.putExtra("app_uid", uid);
+            if (startIntentSafely(intent)) {
+                return "APP_NOTIFICATION_SETTINGS_LEGACY";
+            }
+        }
+
+        if (startIntentSafely(buildAppDetailsIntent(context))) {
+            return "ACTION_APPLICATION_DETAILS_SETTINGS";
+        }
+        return "";
+    }
+
     @PluginMethod
     public void getDeviceSetupStatus(PluginCall call) {
         Context context = getContext();
         String pkg = context.getPackageName();
 
-        boolean notificationsEnabled = NotificationManagerCompat.from(context).areNotificationsEnabled();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            boolean postGranted = ContextCompat.checkSelfPermission(
-                    context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
-            notificationsEnabled = notificationsEnabled && postGranted;
-        }
+        boolean notificationsEnabled = isNotificationsGranted(context);
 
         boolean batteryOptimizationIgnored = true;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -155,38 +193,54 @@ public class MiqatakDeviceSetupPlugin extends Plugin {
     }
 
     @PluginMethod
-    public void openNotificationSettings(PluginCall call) {
+    public void requestOrOpenNotifications(PluginCall call) {
         Context context = getContext();
-        String pkg = context.getPackageName();
-        int uid = context.getApplicationInfo().uid;
-        boolean opened = false;
-        String target = "";
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
-            intent.putExtra(Settings.EXTRA_APP_PACKAGE, pkg);
-            intent.putExtra("app_package", pkg);
-            intent.putExtra("app_uid", uid);
-            opened = startIntentSafely(intent);
-            if (opened)
-                target = "ACTION_APP_NOTIFICATION_SETTINGS";
-        } else {
-            Intent intent = new Intent("android.settings.APP_NOTIFICATION_SETTINGS");
-            intent.putExtra("app_package", pkg);
-            intent.putExtra("app_uid", uid);
-            opened = startIntentSafely(intent);
-            if (opened)
-                target = "APP_NOTIFICATION_SETTINGS_LEGACY";
+        if (isNotificationsGranted(context)) {
+            JSObject ret = new JSObject();
+            ret.put("opened", true);
+            ret.put("alreadyEnabled", true);
+            ret.put("target", "ALREADY_ENABLED");
+            call.resolve(ret);
+            return;
         }
 
-        if (!opened) {
-            opened = startIntentSafely(buildAppDetailsIntent(context));
-            if (opened)
-                target = "ACTION_APPLICATION_DETAILS_SETTINGS";
+        Activity activity = getActivity();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && activity != null) {
+            SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            boolean alreadyAsked = prefs.getBoolean(KEY_ASKED_RUNTIME_NOTIF, false);
+            boolean postMissing = ContextCompat.checkSelfPermission(
+                    context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED;
+            boolean shouldShowRationale = ActivityCompat.shouldShowRequestPermissionRationale(
+                    activity, Manifest.permission.POST_NOTIFICATIONS);
+
+            if (postMissing && (!alreadyAsked || shouldShowRationale)) {
+                prefs.edit().putBoolean(KEY_ASKED_RUNTIME_NOTIF, true).apply();
+                activity.runOnUiThread(() -> ActivityCompat.requestPermissions(
+                        activity,
+                        new String[] { Manifest.permission.POST_NOTIFICATIONS },
+                        REQ_CODE_POST_NOTIFICATIONS));
+                JSObject ret = new JSObject();
+                ret.put("opened", true);
+                ret.put("alreadyEnabled", false);
+                ret.put("target", "RUNTIME_PERMISSION_DIALOG");
+                call.resolve(ret);
+                return;
+            }
         }
 
+        String target = launchNotificationSettingsScreen(context);
         JSObject ret = new JSObject();
-        ret.put("opened", opened);
+        ret.put("opened", !target.isEmpty());
+        ret.put("alreadyEnabled", false);
+        ret.put("target", target);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void openNotificationSettings(PluginCall call) {
+        String target = launchNotificationSettingsScreen(getContext());
+        JSObject ret = new JSObject();
+        ret.put("opened", !target.isEmpty());
         ret.put("target", target);
         call.resolve(ret);
     }
@@ -212,8 +266,7 @@ public class MiqatakDeviceSetupPlugin extends Plugin {
                 return;
             }
 
-            // 1. Direct system dialog (works when REQUEST_IGNORE_BATTERY_OPTIMIZATIONS is
-            // in Manifest)
+            // 1. Direct system dialog (requires REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
             Intent direct = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
             direct.setData(Uri.parse("package:" + pkg));
             if (canResolveIntent(context, direct)) {
@@ -222,7 +275,7 @@ public class MiqatakDeviceSetupPlugin extends Plugin {
                     target = "ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS";
             }
 
-            // 2. MIUI / HyperOS direct per-app battery saver ("No restrictions") screen
+            // 2. MIUI / HyperOS direct per-app Battery Saver ("No restrictions") screen
             if (!opened && isXiaomiFamily(manufacturerLower)) {
                 Intent miuiBattery = new Intent();
                 miuiBattery.setComponent(new ComponentName(

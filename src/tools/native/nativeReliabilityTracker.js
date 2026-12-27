@@ -2,11 +2,10 @@ import * as z from "zod";
 import {
   openNativeAutoStartSettings,
   openNativeExactAlarmSystemSettings,
-  openNativeNotificationSettings,
   queryNativeDeviceSetupStatus,
   requestNativeIgnoreBatteryOptimizations,
+  requestOrOpenNativeNotifications,
 } from "./nativeDeviceSetup.js";
-import { requestNativeAdhanPermission } from "./nativeAdhanScheduler.js";
 import { isAndroidNative, isNativePlatform } from "./platform.js";
 
 export const RELIABILITY_STORAGE_KEY = "miqatak:native-setup-v1";
@@ -138,6 +137,7 @@ let persistedState = loadPersistedSetup();
 let osState = {
   supported: isAndroidNative(),
   bridgeAvailable: true,
+  bridgeError: "",
   notificationsEnabled: !isAndroidNative(),
   batteryOptimizationIgnored: !isAndroidNative(),
   exactAlarmAllowed: true,
@@ -292,31 +292,21 @@ export function confirmAutoStartEnabled() {
 }
 
 export async function runEnableNotificationsAction() {
-  let permissionResult;
-  try {
-    permissionResult = await requestNativeAdhanPermission();
-  } catch {
-    permissionResult = "denied";
-  }
-
+  const res = await requestOrOpenNativeNotifications();
   const after = await refreshNativeReliability();
-  if (after.os.notificationsEnabled) {
-    return { opened: true, grantedDirectly: true, snapshot: after };
-  }
-
-  const openRes = await openNativeNotificationSettings();
   return {
-    opened: Boolean(openRes?.opened),
-    grantedDirectly: permissionResult === "granted",
-    snapshot,
+    opened: Boolean(res?.opened || res?.alreadyEnabled),
+    error: res?.error || "",
+    snapshot: after,
   };
 }
 
 export async function runDisableBatteryOptimizationAction() {
-  const openRes = await requestNativeIgnoreBatteryOptimizations();
+  const res = await requestNativeIgnoreBatteryOptimizations();
   const after = await refreshNativeReliability();
   return {
-    opened: Boolean(openRes?.opened || openRes?.alreadyIgnored),
+    opened: Boolean(res?.opened || res?.alreadyIgnored),
+    error: res?.error || "",
     snapshot: after,
   };
 }
@@ -325,7 +315,7 @@ export async function runOpenAutoStartAction() {
   if (osState.exactAlarmAllowed === false) {
     const exactRes = await openNativeExactAlarmSystemSettings();
     if (exactRes?.opened) {
-      return { opened: true, step: "exact_alarm" };
+      return { opened: true, step: "exact_alarm", error: "" };
     }
   }
 
