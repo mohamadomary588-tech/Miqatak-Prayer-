@@ -1096,5 +1096,19 @@
     "bannerFixBtn": "Fix Setup Now",
     "diagnosticsTitle": "Live Android Alarm Diagnostics",
     "openChecklistBtn": "3-Step Setup"
+  },
+  "appUpdate": {
+    "mandatoryBadge": "Required Update",
+    "lockedDescription": "A newer release of Miqatak is required to continue. Your saved cities, Quran bookmarks, and offline vault stay preserved when updating.",
+    "whatsNewTitle": "What's New in This Release",
+    "shaVerifiedNote": "SHA-256 cryptographic integrity verified before install",
+    "installPermissionHint": "Allow Miqatak to install app updates in Android Settings, then return here and tap Update Now again.",
+    "downloadFailedTitle": "Could not complete update download",
+    "downloadingLabel": "Downloading official APK...",
+    "verifyingLabel": "Verifying SHA-256 checksum...",
+    "downloadingBtn": "Downloading",
+    "updateNowBtn": "Download & Install Update",
+    "recheckBtn": "Re-Check",
+    "browserFallbackBtn": "Download via Browser"
   }
 }

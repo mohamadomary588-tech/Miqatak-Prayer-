@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build & Publish Android APK
 
 on:
   workflow_dispatch:
@@ -6,22 +6,23 @@ on:
     branches:
       - dev
       - "feat/native-*"
-      - feat/capacitor-native-v2
     tags:
       - "v2.*"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  build-android-debug-apk:
-    name: Build Miqatak Android APK (Debug)
+  build-android-apk:
+    name: Build Miqatak Android APK
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -44,19 +45,151 @@ jobs:
           npm run verify:adhan-audio
           npm run check
 
-      - name: Sync Capacitor Android project & audio resources
+      - name: Compute Android versionName & versionCode
+        id: ver
+        shell: bash
+        run: |
+          PKG_VER=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VER_NAME="${GITHUB_REF#refs/tags/v}"
+          else
+            VER_NAME="$PKG_VER"
+          fi
+          VER_CODE=$(node -e "const [a,b,c]='$VER_NAME'.split('.').map(n=>parseInt(n,10)||0); console.log(a*10000 + b*100 + c);")
+          echo "version_name=$VER_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VER_CODE" >> "$GITHUB_OUTPUT"
+          echo "Resolved Android version: $VER_NAME (code $VER_CODE)"
+
+      - name: Sync Capacitor Android project, audio, icons & manifest
         run: npm run sync:android
 
-      - name: Assemble Android Debug APK
+      - name: Decode & verify release keystore secrets
+        id: sign
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | tr -d '\r\n ' | base64 --decode > "$RUNNER_TEMP/miqatak-release.jks"
+            if [ -z "$STORE_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+              echo "::error::Missing one or more required keystore secrets (ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD)."
+              exit 1
+            fi
+            keytool -list -keystore "$RUNNER_TEMP/miqatak-release.jks" -storepass "$STORE_PASS" -alias "$KEY_ALIAS" >/dev/null
+            echo "PASS: Keystore Base64, store password, and alias verified cleanly."
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "keystore_path=$RUNNER_TEMP/miqatak-release.jks" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Assemble Android APK
         working-directory: android
+        env:
+          MIQATAK_VERSION_NAME: ${{ steps.ver.outputs.version_name }}
+          MIQATAK_VERSION_CODE: ${{ steps.ver.outputs.version_code }}
+          ANDROID_KEYSTORE_PATH: ${{ steps.sign.outputs.keystore_path }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          if [ "${{ steps.sign.outputs.signed }}" = "true" ]; then
+            ./gradlew assembleRelease --no-daemon
+          else
+            ./gradlew assembleDebug --no-daemon
+          fi
+
+      - name: Prepare APK artifact & SHA-256
+        id: apk
+        shell: bash
+        run: |
+          VER="${{ steps.ver.outputs.version_name }}"
+          if [ "${{ steps.sign.outputs.signed }}" = "true" ]; then
+            SRC="android/app/build/outputs/apk/release/app-release.apk"
+            OUT="miqatak-v${VER}-release.apk"
+          else
+            SRC="android/app/build/outputs/apk/debug/app-debug.apk"
+            OUT="miqatak-v${VER}-debug.apk"
+          fi
+          cp "$SRC" "$OUT"
+          if [ "${{ steps.sign.outputs.signed }}" = "true" ]; then
+            CERT_OWNER=$(keytool -printcert -jarfile "$OUT" | grep -m1 "Owner:" || true)
+            echo "PASS: Verified APK signature -> $CERT_OWNER"
+            if [ -z "$CERT_OWNER" ] || echo "$CERT_OWNER" | grep -qi "Android Debug"; then
+              echo "::error::APK is unsigned or signed with Debug key instead of Release keystore!"
+              exit 1
+            fi
+          fi
+          SHA=$(sha256sum "$OUT" | awk '{print $1}')
+          SIZE=$(stat -c%s "$OUT")
+          echo "file=$OUT" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
+          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          echo "Built $OUT ($SIZE bytes, sha256=$SHA)"
 
       - name: Upload Miqatak Android APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: miqatak-android-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: miqatak-android-apk
+          path: ${{ steps.apk.outputs.file }}
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish GitHub Release & Live app-update.json (on v2.* tags)
+        if: startsWith(github.ref, 'refs/tags/v2.') && steps.sign.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+          VER_NAME: ${{ steps.ver.outputs.version_name }}
+          VER_CODE: ${{ steps.ver.outputs.version_code }}
+          APK_FILE: ${{ steps.apk.outputs.file }}
+          APK_SHA: ${{ steps.apk.outputs.sha256 }}
+          APK_SIZE: ${{ steps.apk.outputs.size }}
+        run: |
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" "$APK_FILE" --clobber
+          else
+            gh release create "$TAG_NAME" "$APK_FILE" --title "Miqatak $TAG_NAME" --generate-notes
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout main
+
+          node -e '
+            const fs = require("fs");
+            const p = "public/app-update.json";
+            const current = JSON.parse(fs.readFileSync(p, "utf8"));
+            const verName = process.env.VER_NAME;
+            const verCode = Number(process.env.VER_CODE);
+            const tag = process.env.TAG_NAME;
+            const file = process.env.APK_FILE;
+            const next = {
+              ...current,
+              schemaVersion: 1,
+              platform: "android",
+              latestVersionName: verName,
+              latestVersionCode: verCode,
+              minSupportedVersionCode: verCode,
+              forceUpdate: true,
+              releasedAt: new Date().toISOString(),
+              apkUrl: "https://github.com/mohamadomary588-tech/Miqatak-Prayer-/releases/download/" + tag + "/" + file,
+              apkSha256: process.env.APK_SHA,
+              apkSizeBytes: Number(process.env.APK_SIZE),
+              title: {
+                en: "Miqatak v" + verName + " Is Ready",
+                ar: "????? ???? ?????? ?????? v" + verName
+              }
+            };
+            fs.writeFileSync(p, JSON.stringify(next, null, 2) + "
+", "utf8");
+          '
+
+          git add public/app-update.json
+          git diff --cached --quiet || git commit -m "chore(release): publish Android update manifest for $TAG_NAME"
+          git push origin main

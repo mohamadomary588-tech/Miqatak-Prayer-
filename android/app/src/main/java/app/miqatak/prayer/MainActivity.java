@@ -9,7 +9,9 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(MiqatakDeviceSetupPlugin.class);
+        registerPlugin(MiqatakAppUpdaterPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        MiqatakUpdateCheckWorker.schedulePeriodicCheck(getApplicationContext());
     }
 }

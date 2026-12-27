@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "platform": "android",
+  "latestVersionName": "2.0.0",
+  "latestVersionCode": 1,
+  "minSupportedVersionCode": 1,
+  "forceUpdate": true,
+  "releasedAt": "2026-12-27T12:00:00Z",
+  "apkUrl": "https://github.com/mohamadomary588-tech/Miqatak-Prayer-/releases/download/v2.0.0/miqatak-v2.0.0-release.apk",
+  "apkSha256": "",
+  "apkSizeBytes": 0,
+  "title": {
+    "en": "Miqatak v2.0.0 Is Ready",
+    "ar": "إصدار ميقاتك v2.0.0 جاهز للتحديث"
+  },
+  "changelog": {
+    "en": [
+      "Native Android 3-step reliability setup guard & live alarm diagnostics",
+      "Automatic background update alerts & verified in-app APK updater"
+    ],
+    "ar": [
+      "معالج الإعداد الثلاثي لموثوقية الأذان مع تشخيص مباشر لمنبّه أندرويد",
+      "تنبيهات تلقائية عند صدور تحديث جديد مع تحديث مباشر وموثّق داخل التطبيق"
+    ]
+  }
+}

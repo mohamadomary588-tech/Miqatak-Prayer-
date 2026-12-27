@@ -11,6 +11,22 @@ async function getDeviceSetupPlugin() {
   return cachedPlugin;
 }
 
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("PLUGIN_TIMEOUT")), ms);
+    promise.then(
+      (val) => {
+        clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
+
 export async function queryNativeDeviceSetupStatus() {
   if (!isNativePlatform()) {
     return {
@@ -45,7 +61,7 @@ export async function queryNativeDeviceSetupStatus() {
     if (!plugin) {
       throw new Error("DEVICE_SETUP_PLUGIN_UNAVAILABLE");
     }
-    const res = await plugin.getDeviceSetupStatus();
+    const res = await withTimeout(plugin.getDeviceSetupStatus(), 5000);
     return {
       supported: true,
       notificationsEnabled: Boolean(res?.notificationsEnabled),

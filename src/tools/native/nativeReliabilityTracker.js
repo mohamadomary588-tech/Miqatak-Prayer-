@@ -142,7 +142,7 @@ let osState = {
   hasDirectAutoStartScreen: false,
 };
 
-let modalOpen = false;
+let modalOpen = isAndroidNative() && persistedState.onboardingDismissedAt === null;
 let initialized = false;
 let refreshing = false;
 
