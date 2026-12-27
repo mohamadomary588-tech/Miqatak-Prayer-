@@ -1,4 +1,4 @@
-package main.java.app.miqatak.prayer;
+package app.miqatak.prayer;
 
 import android.content.Context;
 import android.content.Intent;
