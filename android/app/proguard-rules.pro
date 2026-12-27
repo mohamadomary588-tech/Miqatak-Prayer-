@@ -19,3 +19,20 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Keep Miqatak Capacitor plugins & WorkManager worker for reflection under R8
+-keep class app.miqatak.prayer.** { *; }
+-keep class * extends androidx.room.RoomDatabase { void <init>(); }
+-keep class * extends androidx.work.ListenableWorker { public <init>(android.content.Context, androidx.work.WorkerParameters); }
+-keep @interface com.getcapacitor.** { *; }
+-keep class com.getcapacitor.** { *; }
+-keep class com.capacitorjs.** { *; }
+-keep class * extends com.getcapacitor.Plugin { *; }
+-keep class * extends androidx.startup.Initializer { *; }
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-keepclassmembers class * extends com.getcapacitor.Plugin { @com.getcapacitor.PluginMethod <methods>; }
+-keepclassmembers class * extends com.getcapacitor.Plugin { @com.getcapacitor.annotation.PermissionCallback <methods>; }
+-keepattributes RuntimeVisibleAnnotations,AnnotationDefault
+-keep @interface com.getcapacitor.annotation.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
