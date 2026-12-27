@@ -3,9 +3,11 @@ import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import "@ui/tokens/tokens.css";
 import { store } from "@brain/store/store.js";
+import { isNativePlatform } from "@tools/native/platform.js";
+import { initServiceWorker } from "@tools/offline/swRegister.js";
 import App from "./App.jsx";
 import { Analytics } from "@vercel/analytics/react";
-import { initServiceWorker } from "@tools/offline/swRegister.js";
+
 function dismissSplashScreen() {
   const splash = document.getElementById("mq-splash");
   if (!splash || splash.dataset.dismissing === "1") return;
@@ -42,11 +44,13 @@ function dismissSplashScreen() {
   }, holdMs);
 }
 
+const nativeApp = isNativePlatform();
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <Provider store={store}>
       <App />
-      <Analytics />
+      {!nativeApp && <Analytics />}
     </Provider>
   </StrictMode>,
 );

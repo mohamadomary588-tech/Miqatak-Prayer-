@@ -12,9 +12,14 @@
     "verify:i18n": "node scripts/verify-i18n.mjs",
     "verify:domain": "node scripts/verify-domain.mjs",
     "check": "npm run verify:domain && npm run verify:i18n && npm run test && npm run lint && npm run build",
-    "verify:adhan-audio": "node scripts/verify-adhan-audio.mjs"
+    "verify:adhan-audio": "node scripts/verify-adhan-audio.mjs",
+    "sync:native-audio": "node scripts/sync-native-audio.mjs",
+    "sync:android": "npm run build && node scripts/sync-native-audio.mjs && node scripts/sync-android-icon.mjs && node scripts/configure-android-manifest.mjs && npx cap sync android"
   },
   "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1",
     "@reduxjs/toolkit": "^2.16.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
@@ -28,6 +33,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
