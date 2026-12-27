@@ -1,0 +1,68 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/capacitor-native-v2
+    tags:
+      - "v2.*"
+    paths:
+      - "src/**"
+      - "public/audio/**"
+      - "android/**"
+      - "capacitor.config.json"
+      - "scripts/**"
+      - "package.json"
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-debug-apk:
+    name: Build Miqatak Android APK (Debug)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Setup JDK 21 (Gradle / AGP)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+          cache: "gradle"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run quality & audio gates
+        run: |
+          npm run verify:adhan-audio
+          npm run check
+
+      - name: Sync Capacitor Android project & audio resources
+        run: npm run sync:android
+
+      - name: Assemble Android Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload Miqatak Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: miqatak-android-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

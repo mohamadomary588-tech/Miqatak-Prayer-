@@ -1,10 +1,13 @@
 import * as z from "zod";
+import { isNativePlatform } from "../native/platform.js";
 import { getDefaultMethodForCountry } from "../prayer/countryMethodMap.js";
 import { isValidTimeZone } from "./geocodingService.js";
 
 const REVERSE_GEOCODE_ENDPOINT =
   "https://api.bigdatacloud.net/data/reverse-geocode-client";
-const GPS_TIMEOUT_MS = 8000;
+const GPS_TIMEOUT_MS = 10_000;
+const NATIVE_GPS_TIMEOUT_MS = 15_000;
+const NATIVE_GPS_MAX_AGE_MS = 300_000;
 const REVERSE_TIMEOUT_MS = 4500;
 
 export const GPS_CITY_ID = "gps-current";
@@ -22,10 +25,30 @@ export function roundCoordinate(value) {
 }
 
 export function mapGeolocationErrorCode(error) {
-  if (!error || typeof error.code !== "number") return "unknown";
-  if (error.code === 1) return "denied";
-  if (error.code === 2) return "unavailable";
-  if (error.code === 3) return "timeout";
+  if (!error) return "unknown";
+
+  if (typeof error.code === "number") {
+    if (error.code === 1) return "denied";
+    if (error.code === 2) return "unavailable";
+    if (error.code === 3) return "timeout";
+    return "unknown";
+  }
+
+  const combined = `${error.code ?? ""} ${error.message ?? ""}`.toLowerCase();
+  if (combined.includes("denied") || combined.includes("permission")) {
+    return "denied";
+  }
+  if (combined.includes("timeout") || combined.includes("timed out")) {
+    return "timeout";
+  }
+  if (
+    combined.includes("disabled") ||
+    combined.includes("unavailable") ||
+    combined.includes("provider") ||
+    combined.includes("location services")
+  ) {
+    return "unavailable";
+  }
   return "unknown";
 }
 
@@ -93,6 +116,58 @@ export function parseReverseGeocodePayload(payload, { lat, lng, timeZone }) {
   };
 }
 
+function hasNativeLocationGrant(perms) {
+  return perms?.location === "granted" || perms?.coarseLocation === "granted";
+}
+
+async function requestNativePosition() {
+  try {
+    const { Geolocation } = await import("@capacitor/geolocation");
+
+    let perms = await Geolocation.checkPermissions();
+    if (!hasNativeLocationGrant(perms)) {
+      perms = await Geolocation.requestPermissions({
+        permissions: ["location", "coarseLocation"],
+      });
+    }
+
+    if (!hasNativeLocationGrant(perms)) {
+      throw { code: "denied" };
+    }
+
+    try {
+      return await Geolocation.getCurrentPosition({
+        enableHighAccuracy: false,
+        timeout: NATIVE_GPS_TIMEOUT_MS,
+        maximumAge: NATIVE_GPS_MAX_AGE_MS,
+      });
+    } catch (firstErr) {
+      const mapped = mapGeolocationErrorCode(firstErr);
+      if (mapped === "denied") {
+        throw { code: "denied" };
+      }
+
+      // Retry once with high-accuracy GPS if coarse/network fix timed out indoors
+      return await Geolocation.getCurrentPosition({
+        enableHighAccuracy: true,
+        timeout: NATIVE_GPS_TIMEOUT_MS,
+        maximumAge: NATIVE_GPS_MAX_AGE_MS,
+      });
+    }
+  } catch (err) {
+    if (
+      err &&
+      typeof err.code === "string" &&
+      ["denied", "unavailable", "timeout", "unsupported", "unknown"].includes(
+        err.code,
+      )
+    ) {
+      throw err;
+    }
+    throw { code: mapGeolocationErrorCode(err) };
+  }
+}
+
 function requestBrowserPosition() {
   return new Promise((resolve, reject) => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -110,6 +185,13 @@ function requestBrowserPosition() {
       },
     );
   });
+}
+
+async function requestCurrentPosition() {
+  if (isNativePlatform()) {
+    return requestNativePosition();
+  }
+  return requestBrowserPosition();
 }
 
 async function reverseGeocodeCoordinates(
@@ -157,7 +239,7 @@ async function reverseGeocodeCoordinates(
 }
 
 export async function locateUserCity({ locale = "en", signal } = {}) {
-  const position = await requestBrowserPosition();
+  const position = await requestCurrentPosition();
 
   if (signal?.aborted) {
     throw new DOMException("Aborted", "AbortError");

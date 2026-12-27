@@ -6,6 +6,7 @@ import { GlobalNavbar } from "@ui/shell/GlobalNavbar.jsx";
 import { NavigationDrawer } from "@ui/shell/NavigationDrawer.jsx";
 import { QuickSettingsModal } from "@ui/shell/QuickSettingsModal.jsx";
 import { AdhanRuntimeController } from "@ui/widgets/adhan/AdhanRuntimeController.jsx";
+import { NativeAdhanSyncController } from "@ui/widgets/adhan/NativeAdhanSyncController.jsx";
 import { OfflineStatusBanner } from "@ui/widgets/offline/OfflineStatusBanner.jsx";
 
 export function AppShell() {
@@ -26,6 +27,7 @@ export function AppShell() {
       <NavigationDrawer />
       <QuickSettingsModal />
       <AdhanRuntimeController />
+      <NativeAdhanSyncController />
       <OfflineStatusBanner />
 
       <main
