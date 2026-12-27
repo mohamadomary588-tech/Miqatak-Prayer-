@@ -6,8 +6,9 @@ import { isValidTimeZone } from "./geocodingService.js";
 const REVERSE_GEOCODE_ENDPOINT =
   "https://api.bigdatacloud.net/data/reverse-geocode-client";
 const GPS_TIMEOUT_MS = 10_000;
-const NATIVE_GPS_TIMEOUT_MS = 15_000;
-const NATIVE_GPS_MAX_AGE_MS = 300_000;
+const NATIVE_GPS_TIMEOUT_MS = 10_000;
+const NATIVE_WATCH_TIMEOUT_MS = 12_000;
+const NATIVE_GPS_MAX_AGE_MS = 600_000;
 const REVERSE_TIMEOUT_MS = 4500;
 
 export const GPS_CITY_ID = "gps-current";
@@ -120,6 +121,67 @@ function hasNativeLocationGrant(perms) {
   return perms?.location === "granted" || perms?.coarseLocation === "granted";
 }
 
+function acquireViaNativeWatch(Geolocation) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let watchId = null;
+
+    const cleanup = () => {
+      clearTimeout(timer);
+      if (watchId !== null) {
+        const idToClear = watchId;
+        watchId = null;
+        Geolocation.clearWatch({ id: idToClear }).catch(() => {});
+      }
+    };
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject({ code: "timeout" });
+    }, NATIVE_WATCH_TIMEOUT_MS);
+
+    Geolocation.watchPosition(
+      {
+        enableHighAccuracy: true,
+        timeout: NATIVE_WATCH_TIMEOUT_MS,
+        maximumAge: NATIVE_GPS_MAX_AGE_MS,
+      },
+      (position, err) => {
+        if (settled) return;
+        if (position?.coords) {
+          settled = true;
+          cleanup();
+          resolve(position);
+          return;
+        }
+        if (err) {
+          const mapped = mapGeolocationErrorCode(err);
+          if (mapped === "denied") {
+            settled = true;
+            cleanup();
+            reject({ code: "denied" });
+          }
+        }
+      },
+    )
+      .then((id) => {
+        if (settled) {
+          Geolocation.clearWatch({ id }).catch(() => {});
+        } else {
+          watchId = id;
+        }
+      })
+      .catch((err) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(err);
+      });
+  });
+}
+
 async function requestNativePosition() {
   try {
     const { Geolocation } = await import("@capacitor/geolocation");
@@ -135,6 +197,7 @@ async function requestNativePosition() {
       throw { code: "denied" };
     }
 
+    // 1. Fast coarse/network/cached fix
     try {
       return await Geolocation.getCurrentPosition({
         enableHighAccuracy: false,
@@ -142,18 +205,22 @@ async function requestNativePosition() {
         maximumAge: NATIVE_GPS_MAX_AGE_MS,
       });
     } catch (firstErr) {
-      const mapped = mapGeolocationErrorCode(firstErr);
-      if (mapped === "denied") {
+      if (mapGeolocationErrorCode(firstErr) === "denied") {
         throw { code: "denied" };
       }
-
-      // Retry once with high-accuracy GPS if coarse/network fix timed out indoors
-      return await Geolocation.getCurrentPosition({
-        enableHighAccuracy: true,
-        timeout: NATIVE_GPS_TIMEOUT_MS,
-        maximumAge: NATIVE_GPS_MAX_AGE_MS,
-      });
     }
+
+    // 2. Wake MIUI/Android location provider via live watchPosition (first fix wins)
+    try {
+      return await acquireViaNativeWatch(Geolocation);
+    } catch (watchErr) {
+      if (mapGeolocationErrorCode(watchErr) === "denied") {
+        throw { code: "denied" };
+      }
+    }
+
+    // 3. Final fallback to Android WebView geolocation if Play Services FusedLocation is unavailable
+    return await requestBrowserPosition();
   } catch (err) {
     if (
       err &&
@@ -181,7 +248,7 @@ function requestBrowserPosition() {
       {
         enableHighAccuracy: false,
         timeout: GPS_TIMEOUT_MS,
-        maximumAge: 60_000,
+        maximumAge: NATIVE_GPS_MAX_AGE_MS,
       },
     );
   });

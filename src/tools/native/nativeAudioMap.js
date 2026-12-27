@@ -6,7 +6,7 @@ import {
 export const ANDROID_RAW_NAME_RE = /^[a-z][a-z0-9_]*$/;
 
 export const PRE_PRAYER_CHANNEL = Object.freeze({
-  id: "miqatak_pre_prayer_v1",
+  id: "miqatak_pre_prayer_v2",
   name: Object.freeze({
     en: "Pre-Prayer Reminders",
     ar: "تنبيهات قبل الصلاة",
@@ -52,7 +52,7 @@ export const NATIVE_ADHAN_TRACKS = Object.freeze(
           androidRawName: rawName,
           androidSoundFile: `${rawName}.mp3`,
           iosSoundFile: `${rawName}.caf`,
-          channelId: `miqatak_adhan_${rawName}_v1`,
+          channelId: `miqatak_adhan_${rawName}_v2`,
           channelName: Object.freeze({
             en: `Adhan · ${muadhin.name.en}`,
             ar: `الأذان · ${muadhin.name.ar}`,
@@ -75,7 +75,7 @@ export const NATIVE_ADHAN_TRACKS = Object.freeze(
           androidRawName: rawName,
           androidSoundFile: `${rawName}.mp3`,
           iosSoundFile: `${rawName}.caf`,
-          channelId: `miqatak_adhan_${rawName}_v1`,
+          channelId: `miqatak_adhan_${rawName}_v2`,
           channelName: Object.freeze({
             en: `Fajr Adhan · ${muadhin.name.en}`,
             ar: `أذان الفجر · ${muadhin.name.ar}`,

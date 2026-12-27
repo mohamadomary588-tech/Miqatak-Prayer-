@@ -20,14 +20,17 @@ let snapshot = Object.freeze({
   supported: isNativePlatform(),
   platform: getNativePlatform(),
   permission: "prompt",
+  osNotificationsEnabled: true,
   exactAlarm: "unknown",
   syncing: false,
   scheduledCount: 0,
+  pendingOsCount: 0,
   adhanCount: 0,
   prePrayerCount: 0,
   nextFireAtMs: null,
   coveredUntilMs: null,
   lastSyncedAt: null,
+  warning: null,
   error: null,
 });
 
@@ -77,7 +80,8 @@ function normalizeExactAlarmValue(value) {
 
 /**
  * Creates all 8 per-track Adhan channels + 1 pre-prayer channel on Android 8+.
- * Each channel permanently binds its res/raw MP3 so switching Muadhin switches channels cleanly.
+ * Uses IMPORTANCE_HIGH (4) — the legal maximum on Android 8+ — so heads-up lock-screen
+ * Adhan alerts and res/raw audio bind consistently across OEM ROMs.
  */
 async function ensureAndroidChannels(LocalNotifications, locale = "en") {
   if (!isAndroidNative()) return;
@@ -99,7 +103,7 @@ async function ensureAndroidChannels(LocalNotifications, locale = "en") {
       id: track.channelId,
       name: track.channelName[lang],
       description: track.channelDescription[lang],
-      importance: 5,
+      importance: 4,
       visibility: 1,
       sound: track.androidSoundFile,
       vibration: true,
@@ -123,6 +127,12 @@ export async function refreshNativeAdhanPermissions() {
     const permRes = await LocalNotifications.checkPermissions();
     const permission = normalizePermissionValue(permRes?.display);
 
+    let osNotificationsEnabled = permission === "granted";
+    if (typeof LocalNotifications.areEnabled === "function") {
+      const enabledRes = await LocalNotifications.areEnabled();
+      osNotificationsEnabled = Boolean(enabledRes?.value);
+    }
+
     let exactAlarm = "granted";
     if (
       isAndroidNative() &&
@@ -132,11 +142,20 @@ export async function refreshNativeAdhanPermissions() {
       exactAlarm = normalizeExactAlarmValue(exactRes?.exact_alarm);
     }
 
+    const pendingRes = await LocalNotifications.getPending().catch(() => ({
+      notifications: [],
+    }));
+    const pendingOsCount = (pendingRes?.notifications || []).filter((item) =>
+      isMiqatakManagedNotificationId(item.id),
+    ).length;
+
     emit({
       supported: true,
       platform: getNativePlatform(),
       permission,
+      osNotificationsEnabled,
       exactAlarm,
+      pendingOsCount,
       error: null,
     });
   } catch (err) {
@@ -208,10 +227,6 @@ function toPluginNotificationPayload(plannedItem, platform) {
   return payload;
 }
 
-/**
- * Atomically cancels Miqatak's previously scheduled prayer IDs and writes a fresh
- * rolling schedule into Android AlarmManager / iOS UNUserNotificationCenter.
- */
 export function syncNativeAdhanSchedule(
   planParams,
   { allowPrompt = false } = {},
@@ -221,7 +236,7 @@ export function syncNativeAdhanSchedule(
   }
 
   const run = async () => {
-    emit({ syncing: true, error: null });
+    emit({ syncing: true, error: null, warning: null });
 
     try {
       const LocalNotifications = await loadLocalNotificationsPlugin();
@@ -239,6 +254,12 @@ export function syncNativeAdhanSchedule(
         permission = normalizePermissionValue(reqRes?.display);
       }
 
+      let osNotificationsEnabled = permission === "granted";
+      if (typeof LocalNotifications.areEnabled === "function") {
+        const enabledRes = await LocalNotifications.areEnabled();
+        osNotificationsEnabled = Boolean(enabledRes?.value);
+      }
+
       let exactAlarm = "granted";
       if (
         isAndroidNative() &&
@@ -249,14 +270,16 @@ export function syncNativeAdhanSchedule(
         exactAlarm = normalizeExactAlarmValue(exactRes?.exact_alarm);
       }
 
-      if (permission !== "granted") {
+      if (permission !== "granted" || !osNotificationsEnabled) {
         emit({
           supported: true,
           platform,
           permission,
+          osNotificationsEnabled,
           exactAlarm,
           syncing: false,
           scheduledCount: 0,
+          pendingOsCount: 0,
           adhanCount: 0,
           prePrayerCount: 0,
           nextFireAtMs: null,
@@ -267,9 +290,8 @@ export function syncNativeAdhanSchedule(
 
       await ensureAndroidChannels(LocalNotifications, planParams.locale);
 
-      // Cancel only Miqatak-managed rolling IDs (preserve test alarm if active)
-      const pendingRes = await LocalNotifications.getPending();
-      const managedToCancel = (pendingRes?.notifications || [])
+      const pendingBefore = await LocalNotifications.getPending();
+      const managedToCancel = (pendingBefore?.notifications || [])
         .filter(
           (item) =>
             isMiqatakManagedNotificationId(item.id) &&
@@ -287,26 +309,43 @@ export function syncNativeAdhanSchedule(
         nowMs: Date.now(),
       });
 
+      let scheduleWarning = null;
       if (plan.notifications.length > 0) {
-        await LocalNotifications.schedule({
+        const schedRes = await LocalNotifications.schedule({
           notifications: plan.notifications.map((item) =>
             toPluginNotificationPayload(item, platform),
           ),
         });
+        if (schedRes?.warning) {
+          scheduleWarning =
+            schedRes.warning.message ||
+            schedRes.warning.code ||
+            "SCHEDULE_INEXACT_WARNING";
+        }
       }
+
+      const pendingAfter = await LocalNotifications.getPending().catch(() => ({
+        notifications: [],
+      }));
+      const pendingOsCount = (pendingAfter?.notifications || []).filter(
+        (item) => isMiqatakManagedNotificationId(item.id),
+      ).length;
 
       emit({
         supported: true,
         platform,
         permission,
+        osNotificationsEnabled,
         exactAlarm,
         syncing: false,
         scheduledCount: plan.summary.totalScheduled,
+        pendingOsCount,
         adhanCount: plan.summary.adhanCount,
         prePrayerCount: plan.summary.prePrayerCount,
         nextFireAtMs: plan.summary.nextFireAtMs,
         coveredUntilMs: plan.summary.coveredUntilMs,
         lastSyncedAt: Date.now(),
+        warning: scheduleWarning,
         error: null,
       });
     } catch (err) {
@@ -319,15 +358,10 @@ export function syncNativeAdhanSchedule(
     return snapshot;
   };
 
-  // Serialize concurrent resyncs so cancel + schedule never race
   syncQueue = syncQueue.then(run, run);
   return syncQueue;
 }
 
-/**
- * Schedules a single 5-second test Adhan notification using the active Muadhin's
- * real channel/sound so the user can swipe-close the app & lock the screen to verify.
- */
 export async function scheduleNativeTestAdhan({
   muadhinId,
   prayerKey = "dhuhr",
@@ -392,8 +426,23 @@ export async function scheduleNativeTestAdhan({
       payload.sound = track.iosSoundFile;
     }
 
-    await LocalNotifications.schedule({ notifications: [payload] });
-    return { ok: true, fireAtMs: fireAt.getTime(), channelId: track.channelId };
+    const schedRes = await LocalNotifications.schedule({
+      notifications: [payload],
+    });
+    const warning = schedRes?.warning
+      ? schedRes.warning.message || schedRes.warning.code
+      : null;
+
+    if (warning) {
+      emit({ warning });
+    }
+
+    return {
+      ok: true,
+      fireAtMs: fireAt.getTime(),
+      channelId: track.channelId,
+      warning,
+    };
   } catch (err) {
     emit({ error: err?.message || "NATIVE_TEST_ALARM_FAILED" });
     return { ok: false, reason: err?.message || "NATIVE_TEST_ALARM_FAILED" };

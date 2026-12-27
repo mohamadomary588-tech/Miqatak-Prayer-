@@ -40,7 +40,7 @@ describe("nativeAudioMap", () => {
     const makkahFajr = resolveNativeAdhanTrack("makkah-mulla", "fajr");
     expect(makkahFajr.isFajrTrack).toBe(true);
     expect(makkahFajr.androidRawName).toBe("makkah_mulla_fajr");
-    expect(makkahFajr.channelId).toBe("miqatak_adhan_makkah_mulla_fajr_v1");
+    expect(makkahFajr.channelId).toBe("miqatak_adhan_makkah_mulla_fajr_v2");
 
     const makkahDhuhr = resolveNativeAdhanTrack("makkah-mulla", "dhuhr");
     expect(makkahDhuhr.isFajrTrack).toBe(false);
@@ -105,9 +105,9 @@ describe("planNativeAdhanNotifications", () => {
       if (item.type === "adhan") {
         expect(item.sound).toMatch(/\.mp3$/);
         if (item.prayerKey === "fajr") {
-          expect(item.channelId).toBe("miqatak_adhan_makkah_mulla_fajr_v1");
+          expect(item.channelId).toBe("miqatak_adhan_makkah_mulla_fajr_v2");
         } else {
-          expect(item.channelId).toBe("miqatak_adhan_makkah_mulla_v1");
+          expect(item.channelId).toBe("miqatak_adhan_makkah_mulla_v2");
         }
       } else {
         expect(item.channelId).toBe(PRE_PRAYER_CHANNEL.id);
